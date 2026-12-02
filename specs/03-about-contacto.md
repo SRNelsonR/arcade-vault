@@ -1,6 +1,6 @@
 # SPEC 03 — Página About y formulario de contacto con Resend
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 02
 > **Fecha:** 2026-12-01
 > **Objetivo:** Implementar en `/about` la página About de `references/templates/home-about/about.jsx`, con un formulario de contacto que envía un correo real al equipo mediante Resend desde una Server Action.
@@ -99,25 +99,25 @@ Cada paso deja la app arrancable con `npm run dev`.
 
 ## Criterios de aceptación
 
-- [ ] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
-- [ ] `/about` muestra `ACERCA DE ARCADE VAULT`, el párrafo de misión y 3 highlights (magenta, cyan, verde) con sus iconos.
-- [ ] El divisor muestra 24 píxeles parpadeando y aparece con `reveal` al hacer scroll, igual que la sección de contacto.
-- [ ] La sección de contacto muestra `CONTÁCTANOS`, los 3 tips con sus LEDs y los 3 campos con los placeholders del template.
-- [ ] Enviar con algún campo vacío hace `shake` y no ejecuta la Server Action (no hay petición de red).
-- [ ] Mientras se envía, el botón está deshabilitado y dice `▶  TRANSMITIENDO…`.
-- [ ] Con variables válidas, enviar el formulario entrega un correo en `CONTACT_TO_EMAIL` con asunto `[Arcade Vault] Mensaje de {nombre}`, el mensaje en el cuerpo y `Reply-To` igual al correo escrito.
-- [ ] Tras el éxito se muestra el panel `VAULT-OS // TERMINAL` con `GRACIAS, {NOMBRE EN MAYÚSCULAS}.`.
-- [ ] "ENVIAR OTRO MENSAJE" vuelve al formulario con los 3 campos vacíos.
-- [ ] Sin `RESEND_API_KEY` (o con una inválida), el envío muestra `[ERROR] NO SE PUDO ENVIAR. INTÉNTALO DE NUEVO.`, hace `shake` y conserva lo escrito.
-- [ ] Un correo con formato inválido (p. ej. enviado saltando el `type="email"`) o un mensaje de más de 2000 caracteres devuelve error y no llama a Resend.
-- [ ] Rellenar el campo honeypot `website` muestra éxito y no se envía ningún correo.
-- [ ] `RESEND_API_KEY` no aparece en ningún bundle de cliente (buscar `re_` en `.next/static` tras el build).
-- [ ] El nav muestra "Inicio", "Biblioteca", "Salón de la Fama" y "Acerca de" en escritorio y en el panel móvil; "Acerca de" está resaltado solo en `/about`.
-- [ ] El Home sigue mostrando sus secciones con `reveal` igual que antes.
+- [x] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
+- [x] `/about` muestra `ACERCA DE ARCADE VAULT`, el párrafo de misión y 3 highlights (magenta, cyan, verde) con sus iconos.
+- [x] El divisor muestra 24 píxeles parpadeando y aparece con `reveal` al hacer scroll, igual que la sección de contacto.
+- [x] La sección de contacto muestra `CONTÁCTANOS`, los 3 tips con sus LEDs y los 3 campos con los placeholders del template.
+- [x] Enviar con algún campo vacío hace `shake` y no ejecuta la Server Action (no hay petición de red).
+- [x] Mientras se envía, el botón está deshabilitado y dice `▶  TRANSMITIENDO…`.
+- [x] Con variables válidas, enviar el formulario entrega un correo en `CONTACT_TO_EMAIL` con asunto `[Arcade Vault] Mensaje de {nombre}`, el mensaje en el cuerpo y `Reply-To` igual al correo escrito.
+- [x] Tras el éxito se muestra el panel `VAULT-OS // TERMINAL` con `GRACIAS, {NOMBRE EN MAYÚSCULAS}.`.
+- [x] "ENVIAR OTRO MENSAJE" vuelve al formulario con los 3 campos vacíos.
+- [x] Sin `RESEND_API_KEY` (o con una inválida), el envío muestra `[ERROR] NO SE PUDO ENVIAR. INTÉNTALO DE NUEVO.`, hace `shake` y conserva lo escrito.
+- [x] Un correo con formato inválido (p. ej. enviado saltando el `type="email"`) o un mensaje de más de 2000 caracteres devuelve error y no llama a Resend.
+- [x] Rellenar el campo honeypot `website` muestra éxito y no se envía ningún correo.
+- [x] `RESEND_API_KEY` no aparece en ningún bundle de cliente (buscar `re_` en `.next/static` tras el build).
+- [x] El nav muestra "Inicio", "Biblioteca", "Salón de la Fama" y "Acerca de" en escritorio y en el panel móvil; "Acerca de" está resaltado solo en `/about`.
+- [x] El Home sigue mostrando sus secciones con `reveal` igual que antes.
 - [ ] En ancho ≤ 768 px `/about` no tiene scroll horizontal y la grilla de contacto pasa a una columna.
-- [ ] Recargar `/about` no produce errores de hydration en la consola.
-- [ ] `globals.css` no contiene reglas `.gp-*`, `.dp-*` ni `.gp-themer` nuevas.
-- [ ] `.env.example` existe con las 3 variables y `.env.local` no está versionado.
+- [x] Recargar `/about` no produce errores de hydration en la consola.
+- [x] `globals.css` no contiene reglas `.gp-*`, `.dp-*` ni `.gp-themer` nuevas.
+- [x] `.env.example` existe con las 3 variables y `.env.local` no está versionado.
 
 ---
 
