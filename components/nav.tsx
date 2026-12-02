@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useSession } from "@/lib/session";
 
-type Section = "inicio" | "biblioteca" | "salon" | "acceso";
+type Section = "inicio" | "biblioteca" | "salon" | "about" | "acceso";
 
 function isActive(pathname: string, section: Section): boolean {
   switch (section) {
@@ -19,6 +19,8 @@ function isActive(pathname: string, section: Section): boolean {
       );
     case "salon":
       return pathname.startsWith("/salon");
+    case "about":
+      return pathname.startsWith("/about");
     case "acceso":
       return pathname.startsWith("/acceso");
   }
@@ -44,6 +46,7 @@ export function Nav() {
           <Link href="/" className={cls("inicio")}>Inicio</Link>
           <Link href="/games" className={cls("biblioteca")}>Biblioteca</Link>
           <Link href="/salon" className={cls("salon")}>Salón de la Fama</Link>
+          <Link href="/about" className={cls("about")}>Acerca de</Link>
         </div>
         <div className="spacer"></div>
         <div className="coin-counter">
@@ -73,6 +76,7 @@ export function Nav() {
         <Link href="/" className={cls("inicio")} onClick={close}>Inicio</Link>
         <Link href="/games" className={cls("biblioteca")} onClick={close}>Biblioteca</Link>
         <Link href="/salon" className={cls("salon")} onClick={close}>Salón de la Fama</Link>
+        <Link href="/about" className={cls("about")} onClick={close}>Acerca de</Link>
         <Link href="/acceso" className={cls("acceso")} onClick={close}>
           {user ? "Cuenta" : "Iniciar Sesión"}
         </Link>
