@@ -3,13 +3,14 @@
 import { useEffect, useRef, type ReactNode } from "react";
 
 interface RevealProps {
+  as?: "section" | "div";
   className?: string;
   children: ReactNode;
 }
 
 // Envuelve una sección del Home y le añade la clase `in` al entrar en pantalla.
-export function Reveal({ className, children }: RevealProps) {
-  const ref = useRef<HTMLElement>(null);
+export function Reveal({ as: Tag = "section", className, children }: RevealProps) {
+  const ref = useRef<HTMLDivElement & HTMLElement>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -37,8 +38,8 @@ export function Reveal({ className, children }: RevealProps) {
   }, []);
 
   return (
-    <section ref={ref} className={(className ? className + " " : "") + "reveal"}>
+    <Tag ref={ref} className={(className ? className + " " : "") + "reveal"}>
       {children}
-    </section>
+    </Tag>
   );
 }
