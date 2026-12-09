@@ -1,6 +1,6 @@
 # SPEC 04 — Integración base con Supabase
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 03 (debe estar fusionado en `main`)
 > **Fecha:** 2026-12-07
 > **Objetivo:** Dejar Supabase conectado a la app de Next.js (SDK, variables de entorno, clientes de navegador y servidor, proxy de sesión y comando de verificación) para que los specs futuros lo usen, sin cambios visibles.
@@ -86,18 +86,28 @@ Cada paso deja la app arrancable con `npm run dev`.
 
 ## Criterios de aceptación
 
-- [ ] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
-- [ ] `package.json` incluye `@supabase/supabase-js` y `@supabase/ssr`.
-- [ ] `.env.template` documenta las dos variables sin valores secretos y `.env.local` no está versionado.
-- [ ] `npm run supabase:check` con variables válidas imprime OK y sale con código 0.
-- [ ] Con una clave inválida o una variable ausente, el script indica la causa, sale con código 1 y no imprime la clave.
-- [ ] Existen `lib/supabase/client.ts`, `lib/supabase/server.ts`, `lib/supabase/proxy.ts` y `proxy.ts`.
-- [ ] El build reporta el proxy como activo.
+- [x] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
+- [x] `package.json` incluye `@supabase/supabase-js` y `@supabase/ssr`.
+- [x] `.env.template` documenta las dos variables sin valores secretos y `.env.local` no está versionado.
+- [x] `npm run supabase:check` con variables válidas imprime OK y sale con código 0.
+- [x] Con una clave inválida o una variable ausente, el script indica la causa, sale con código 1 y no imprime la clave.
+- [x] Existen `lib/supabase/client.ts`, `lib/supabase/server.ts`, `lib/supabase/proxy.ts` y `proxy.ts`.
+- [x] El build reporta el proxy como activo.
 - [ ] `/`, `/games`, `/juegos/[id]`, `/jugar/[id]`, `/salon`, `/acceso` y `/about` cargan sin errores en consola ni en el terminal.
-- [ ] El proxy no redirige ni bloquea ninguna ruta.
-- [ ] El acceso simulado y el guardado de puntuaciones funcionan igual que antes.
-- [ ] No hay ninguna secret key ni `service_role` en el repo, ni `SUPABASE_DB_PASSWORD` en `.next/static`.
-- [ ] El proyecto de Supabase sigue sin tablas ni migraciones.
+- [x] El proxy no redirige ni bloquea ninguna ruta.
+- [x] El acceso simulado y el guardado de puntuaciones funcionan igual que antes.
+- [x] No hay ninguna secret key ni `service_role` en el repo, ni `SUPABASE_DB_PASSWORD` en `.next/static`.
+- [x] El proyecto de Supabase sigue sin tablas ni migraciones.
+
+### Error conocido (anterior a este spec)
+
+El criterio sin marcar no se cumple cuando hay una sesión simulada (`av_user` en `localStorage`): la consola muestra un error de hidratación de React (#418 en producción). Como invitado no aparece. Las rutas responden bien y el terminal no muestra errores.
+
+Se reproduce en `main`, sin el código de este spec.
+
+Causa probable, sin verificar con un arreglo: `<Nav>` está dentro de un `<Suspense>` en `app/layout.tsx` y se hidrata después de que `SessionProvider` ya leyó la sesión, así que el cliente pinta el botón del usuario donde el servidor puso el enlace "Iniciar Sesión".
+
+Queda para un spec aparte: este no cambia el nav ni `lib/session.tsx`.
 
 ---
 
