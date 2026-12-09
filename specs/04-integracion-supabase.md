@@ -1,6 +1,6 @@
 # SPEC 04 — Integración base con Supabase
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** SPEC 03 (debe estar fusionado en `main`)
 > **Fecha:** 2026-12-07
 > **Objetivo:** Dejar Supabase conectado a la app de Next.js (SDK, variables de entorno, clientes de navegador y servidor, proxy de sesión y comando de verificación) para que los specs futuros lo usen, sin cambios visibles.
