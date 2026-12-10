@@ -1,6 +1,6 @@
 # SPEC 05 — Juego ASTEROIDS jugable en su propia ruta
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** SPEC 01, SPEC 02
 > **Fecha:** 2026-12-09
 > **Objetivo:** Portar a TypeScript el juego de `references/started-games/02-asteroids/` como el juego nuevo `asteroids` (ASTEROIDS), jugable en `/games/asteroids/play` con el HUD y el modal de fin del vault, sin mezclarse con el juego simulado `rocas`.
