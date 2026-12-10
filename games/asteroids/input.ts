@@ -19,7 +19,8 @@ export function createInput(isActive: () => boolean): Input {
   const ignore = (e: KeyboardEvent) => !isActive() || isTyping(e.target);
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (ignore(e)) return;
+    // Los atajos del navegador (Ctrl+P, Alt+←) no son del juego.
+    if (ignore(e) || e.ctrlKey || e.altKey || e.metaKey) return;
     if (SCROLL_KEYS.has(e.code)) e.preventDefault();
     if (!keys[e.code]) justPressed[e.code] = true;
     keys[e.code] = true;
