@@ -10,13 +10,13 @@ const TOP_CLASS = ["top1", "top2", "top3"];
 const fmt = (n: number) => n.toLocaleString("es-ES");
 const pad = (n: number) => String(n).padStart(2, "0");
 
-function PodiumSlot({ row, className, place }: { row: ScoreRow; className: string; place: string }) {
+function PodiumSlot({ row, className, place }: { row?: ScoreRow; className: string; place: string }) {
   return (
     <div className={"podium-slot " + className}>
       <div className="rank-num">{place}</div>
-      <div className="name">{row.name}</div>
-      <div className="score">{fmt(row.score)}</div>
-      <div className="date">{row.date}</div>
+      <div className="name">{row?.name ?? "—"}</div>
+      <div className="score">{row ? fmt(row.score) : "—"}</div>
+      <div className="date">{row?.date ?? "—"}</div>
     </div>
   );
 }
@@ -26,7 +26,11 @@ export function HallOfFame() {
   const [tab, setTab] = useState(GAMES[0].id);
   const game = GAMES.find((g) => g.id === tab) ?? GAMES[0];
 
-  const mock = useMemo(() => seededScores(tab.length * 23 + 7, 12), [tab]);
+  // Los juegos reales solo muestran puntuaciones guardadas, sin filas mock.
+  const mock = useMemo(
+    () => (game.playable ? [] : seededScores(tab.length * 23 + 7, 12)),
+    [game, tab],
+  );
   const rows = useMemo(() => mergeScores(mock, scores, tab).slice(0, 12), [mock, scores, tab]);
 
   // Mejor marca del usuario en este juego (puntajes guardados con su nombre).
@@ -79,9 +83,9 @@ export function HallOfFame() {
             CAMPEÓN
           </div>
           <div className="rank-num" style={{ fontSize: 36, marginTop: 4 }}>01</div>
-          <div className="name">{first.name}</div>
-          <div className="score" style={{ fontSize: 20 }}>{fmt(first.score)}</div>
-          <div className="date">{first.date}</div>
+          <div className="name">{first?.name ?? "—"}</div>
+          <div className="score" style={{ fontSize: 20 }}>{first ? fmt(first.score) : "—"}</div>
+          <div className="date">{first?.date ?? "—"}</div>
         </div>
         <PodiumSlot row={third} className="bronze" place="03" />
       </div>
@@ -93,6 +97,7 @@ export function HallOfFame() {
           <div>PUNTUACIÓN</div>
           <div>FECHA</div>
         </div>
+        {rows.length === 0 && <div className="scores-empty">SIN PUNTUACIONES AÚN</div>}
         {rows.map((r, i) => (
           <div
             key={`${r.name}-${r.score}-${i}`}
