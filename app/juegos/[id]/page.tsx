@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Leaderboard } from "@/components/leaderboard";
-import { GAMES, getGame, getPlayHref } from "@/lib/games";
+import { getGame, getGames } from "@/lib/data/games";
+import { getPlayHref } from "@/lib/games";
 
 // Los ids desconocidos se resuelven con notFound() (dynamicParams no es compatible con cacheComponents).
-export function generateStaticParams() {
-  return GAMES.map((g) => ({ id: g.id }));
+export async function generateStaticParams() {
+  const games = await getGames();
+  return games.map((g) => ({ id: g.id }));
 }
 
 export default async function GameDetailPage({
@@ -14,11 +16,11 @@ export default async function GameDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const game = getGame(id);
+  const game = await getGame(id);
   if (!game) notFound();
 
   return (
-    <div className="av-detail fade-in">
+    <div className={"av-detail fade-in" + (game.playable ? "" : " solo")}>
       <div>
         <div className="detail-cover">
           <div className={"cover-bg " + game.cover}></div>
@@ -61,9 +63,11 @@ export default async function GameDetailPage({
         </div>
       </div>
 
-      <aside>
-        <Leaderboard gameId={game.id} />
-      </aside>
+      {game.playable && (
+        <aside>
+          <Leaderboard game={game} />
+        </aside>
+      )}
     </div>
   );
 }

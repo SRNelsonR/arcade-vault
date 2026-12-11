@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
 import { GamePlayer } from "@/components/game-player";
-import { GAMES, getGame } from "@/lib/games";
+import { getGame, getGames } from "@/lib/data/games";
 
-export function generateStaticParams() {
-  return GAMES.filter((g) => !g.playable).map((g) => ({ id: g.id }));
+export async function generateStaticParams() {
+  const games = await getGames();
+  return games.filter((g) => !g.playable).map((g) => ({ id: g.id }));
 }
 
 export default async function PlayPage({
@@ -12,7 +13,7 @@ export default async function PlayPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const game = getGame(id);
+  const game = await getGame(id);
   if (!game || game.playable) notFound();
 
   return <GamePlayer game={game} />;

@@ -10,15 +10,12 @@ const LIVES = 3;
 const POINTS_PER_LEVEL = 2500;
 
 export function GamePlayer({ game }: { game: Game }) {
-  const { user, saveScore } = useSession();
+  const { user } = useSession();
   const [score, setScore] = useState(0);
   const [paused, setPaused] = useState(false);
   const [over, setOver] = useState(false);
-  const [saved, setSaved] = useState(false);
-  // null = el jugador aún no editó el nombre; se usa el de la sesión (o INVITADO).
-  const [nameDraft, setNameDraft] = useState<string | null>(null);
 
-  const name = nameDraft ?? user?.name ?? "INVITADO";
+  const name = user?.name ?? "INVITADO";
   const level = 1 + Math.floor(score / POINTS_PER_LEVEL);
 
   // Simulación: el puntaje sube solo mientras no haya pausa ni fin de juego.
@@ -32,12 +29,6 @@ export function GamePlayer({ game }: { game: Game }) {
     setScore(0);
     setPaused(false);
     setOver(false);
-    setSaved(false);
-  };
-
-  const handleSave = () => {
-    saveScore({ game: game.id, score, name: name.trim() || "INVITADO" });
-    setSaved(true);
   };
 
   return (
@@ -84,14 +75,7 @@ export function GamePlayer({ game }: { game: Game }) {
       </div>
 
       {over && (
-        <GameOverModal
-          score={score}
-          name={name}
-          onNameChange={setNameDraft}
-          saved={saved}
-          onSave={handleSave}
-          onRestart={restart}
-        />
+        <GameOverModal score={score} onRestart={restart} />
       )}
     </div>
   );
