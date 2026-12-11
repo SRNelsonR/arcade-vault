@@ -1,6 +1,6 @@
 # SPEC 06 — Leaderboard y catálogo de juegos en Supabase
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 04, SPEC 05
 > **Fecha:** 2026-12-10
 > **Objetivo:** Guardar el catálogo de juegos y las puntuaciones en Supabase, y mostrar un leaderboard compartido por juego y global.
@@ -152,29 +152,29 @@ Cada paso deja la app arrancable con `npm run dev`.
 
 ## Criterios de aceptación
 
-- [ ] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
-- [ ] La migración está en `supabase/migrations/` y aplicada en el proyecto remoto.
-- [ ] `games` tiene 9 filas; Biblioteca, Detalle y Home muestran los mismos juegos y en el mismo orden que antes.
-- [ ] No quedan referencias a `GAMES`, `seededScores`, `mergeScores` ni `av_scores` en `app/`, `components/` y `lib/`.
-- [ ] Cambiar el `title` de un juego en la base se refleja en la app sin tocar código, tras vencer la caché.
-- [ ] Con `scores` vacía, el Detalle de ASTEROIDS y el Salón muestran "SÉ EL PRIMERO EN ENTRAR AL SALÓN DE LA FAMA" y `best` es 0.
-- [ ] El Salón tiene solo las pestañas GLOBAL y ASTEROIDS.
-- [ ] El Detalle de un juego simulado (por ejemplo, `/juegos/rocas`) no muestra leaderboard.
-- [ ] Tras guardar con un nombre, la siguiente partida (también después de recargar) muestra ese nombre en el modal y basta con pulsar GUARDAR.
-- [ ] Guardar una puntuación de ASTEROIDS crea una fila en `scores` con `game_id = 'asteroids'`.
-- [ ] Esa puntuación se ve desde otro navegador en el Detalle, en la pestaña ASTEROIDS y en GLOBAL al recargar.
-- [ ] El `best` de ASTEROIDS refleja la puntuación máxima como mucho unos minutos después.
-- [ ] Dos puntuaciones con el mismo nombre ocupan dos puestos.
-- [ ] `/salon` abre en GLOBAL y cada fila indica el juego.
-- [ ] Con sesión, "TU MEJOR MARCA" muestra la mejor puntuación guardada con ese nombre y su puesto.
-- [ ] Pulsar GUARDAR dos veces seguidas crea una sola fila.
-- [ ] Sin conexión, guardar muestra un error y conserva la puntuación; al volver la conexión, REINTENTAR la guarda.
-- [ ] Sin conexión, el leaderboard muestra error con reintento, no una tabla vacía.
-- [ ] El modal de `/jugar/rocas` no ofrece guardar.
-- [ ] Con la publishable key, un `insert` en `scores` para `rocas`, un nombre de más de 10 caracteres o una puntuación negativa es rechazado.
-- [ ] Las puntuaciones guardadas, con o sin sesión simulada, tienen `user_id` nulo.
-- [ ] Con la publishable key, un `insert` en `scores` con un `user_id` no nulo es rechazado.
-- [ ] Con la publishable key, `update` y `delete` en `scores` y cualquier escritura en `games` no modifican nada.
+- [x] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
+- [x] La migración está en `supabase/migrations/` y aplicada en el proyecto remoto.
+- [x] `games` tiene 9 filas; Biblioteca, Detalle y Home muestran los mismos juegos y en el mismo orden que antes.
+- [x] No quedan referencias a `GAMES`, `seededScores`, `mergeScores` ni `av_scores` en `app/`, `components/` y `lib/`.
+- [x] Cambiar el `title` de un juego en la base se refleja en la app sin tocar código, tras vencer la caché.
+- [x] Con `scores` vacía, el Detalle de ASTEROIDS y el Salón muestran "SÉ EL PRIMERO EN ENTRAR AL SALÓN DE LA FAMA" y `best` es 0.
+- [x] El Salón tiene solo las pestañas GLOBAL y ASTEROIDS.
+- [x] El Detalle de un juego simulado (por ejemplo, `/juegos/rocas`) no muestra leaderboard.
+- [x] Tras guardar con un nombre, la siguiente partida (también después de recargar) muestra ese nombre en el modal y basta con pulsar GUARDAR.
+- [x] Guardar una puntuación de ASTEROIDS crea una fila en `scores` con `game_id = 'asteroids'`.
+- [x] Esa puntuación se ve desde otro navegador en el Detalle, en la pestaña ASTEROIDS y en GLOBAL al recargar.
+- [x] El `best` de ASTEROIDS refleja la puntuación máxima como mucho unos minutos después.
+- [x] Dos puntuaciones con el mismo nombre ocupan dos puestos.
+- [x] `/salon` abre en GLOBAL y cada fila indica el juego.
+- [x] Con sesión, "TU MEJOR MARCA" muestra la mejor puntuación guardada con ese nombre y su puesto.
+- [x] Pulsar GUARDAR dos veces seguidas crea una sola fila.
+- [x] Sin conexión, guardar muestra un error y conserva la puntuación; al volver la conexión, REINTENTAR la guarda.
+- [x] Sin conexión, el leaderboard muestra error con reintento, no una tabla vacía.
+- [x] El modal de `/jugar/rocas` no ofrece guardar.
+- [x] Con la publishable key, un `insert` en `scores` para `rocas`, un nombre de más de 10 caracteres o una puntuación negativa es rechazado.
+- [x] Las puntuaciones guardadas, con o sin sesión simulada, tienen `user_id` nulo.
+- [x] Con la publishable key, un `insert` en `scores` con un `user_id` no nulo es rechazado.
+- [x] Con la publishable key, `update` y `delete` en `scores` y cualquier escritura en `games` no modifican nada.
 
 ---
 
