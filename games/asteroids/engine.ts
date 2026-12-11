@@ -15,7 +15,7 @@ import {
 } from "./constants";
 import { Asteroid, Particle, PowerUp, Ship, type Bullet } from "./entities";
 import { createInput } from "./input";
-import { THEME } from "./theme";
+import { glow, THEME } from "./theme";
 import { dist, rand } from "./utils";
 
 export interface AsteroidsSnapshot {
@@ -276,9 +276,12 @@ export function createAsteroidsGame(
 
   function drawOverlay(title: string, sub: string) {
     ctx.textAlign = "center";
-    ctx.fillStyle = THEME.text;
+    ctx.save();
+    glow(ctx, THEME.title);
+    ctx.fillStyle = THEME.title;
     ctx.font = "bold 46px monospace";
     ctx.fillText(title, W / 2, H / 2 - 18);
+    ctx.restore();
     ctx.font = "18px monospace";
     ctx.fillStyle = THEME.textDim;
     ctx.fillText(sub, W / 2, H / 2 + 22);

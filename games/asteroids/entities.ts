@@ -17,7 +17,7 @@ import {
   TRIPLE_SPREAD,
   W,
 } from "./constants";
-import { THEME } from "./theme";
+import { glow, THEME } from "./theme";
 import { rand, randInt, wrap } from "./utils";
 
 export class Bullet {
@@ -44,10 +44,13 @@ export class Bullet {
   }
 
   draw(ctx: CanvasRenderingContext2D) {
+    ctx.save();
+    glow(ctx, THEME.bullet);
     ctx.fillStyle = THEME.bullet;
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
   }
 }
 
@@ -103,6 +106,7 @@ export class Asteroid {
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.rot);
+    glow(ctx, THEME.asteroid);
     ctx.strokeStyle = THEME.asteroid;
     ctx.lineWidth = 1.5;
     ctx.lineJoin = "round";
@@ -145,6 +149,8 @@ export class PowerUp {
     if (this.ttl < 2 && Math.floor(this.ttl * 8) % 2 === 0) return;
     const pulse = 0.85 + Math.sin(performance.now() / 150) * 0.15;
     ctx.save();
+    glow(ctx, THEME.powerUp);
+    ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(Math.PI / 4);
     ctx.strokeStyle = THEME.powerUp;
@@ -157,7 +163,7 @@ export class PowerUp {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("3x", this.x, this.y);
-    ctx.textBaseline = "alphabetic"; // el HUD asume la línea base por defecto
+    ctx.restore(); // también devuelve textBaseline al valor que asume el HUD
   }
 }
 
@@ -228,6 +234,7 @@ export class Ship {
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle);
+    glow(ctx, THEME.ship);
     ctx.strokeStyle = THEME.ship;
     ctx.lineWidth = 1.5;
     ctx.lineJoin = "round";
@@ -247,6 +254,7 @@ export class Ship {
       ctx.moveTo(-8, -4);
       ctx.lineTo(-8 - rand(6, 14), 0);
       ctx.lineTo(-8, 4);
+      glow(ctx, THEME.thrust);
       ctx.strokeStyle = THEME.thrust;
       ctx.stroke();
     }

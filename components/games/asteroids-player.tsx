@@ -73,7 +73,7 @@ export function AsteroidsPlayer() {
         exitHref="/juegos/asteroids"
       />
 
-      <div className="crt">
+      <div className="crt crt-fit">
         <div className="crt-screen">
           <canvas
             ref={canvasRef}
@@ -99,7 +99,7 @@ export function AsteroidsPlayer() {
         <div className="crt-bottom">
           <span className="led">SEÑAL OK</span>
           <span>ASTEROIDS · CRT-83 · 60 HZ</span>
-          <span>← → GIRAR · ↑ ACELERAR · ESPACIO DISPARAR</span>
+          <span>← → ↑ MOVER · ESPACIO</span>
         </div>
       </div>
 
