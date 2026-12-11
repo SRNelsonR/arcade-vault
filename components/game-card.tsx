@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, type MouseEvent } from "react";
-import type { Game } from "@/lib/games";
+import { getPlayHref, type Game } from "@/lib/games";
 
 const BUTTON_CLASS: Record<Game["color"], string> = {
   cyan: "btn",
@@ -13,6 +14,7 @@ const BUTTON_CLASS: Record<Game["color"], string> = {
 
 export function GameCard({ game }: { game: Game }) {
   const tiltRef = useRef<HTMLAnchorElement>(null);
+  const router = useRouter();
 
   const onMove = (e: MouseEvent<HTMLAnchorElement>) => {
     const el = tiltRef.current;
@@ -26,6 +28,13 @@ export function GameCard({ game }: { game: Game }) {
   const onLeave = () => {
     const el = tiltRef.current;
     if (el) el.style.transform = "";
+  };
+
+  // JUGAR va directo a la partida; el resto de la tarjeta sigue llevando al Detalle.
+  const onPlay = (e: MouseEvent<HTMLSpanElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    router.push(getPlayHref(game));
   };
 
   return (
@@ -48,7 +57,9 @@ export function GameCard({ game }: { game: Game }) {
             <span>MEJOR PUNTUACIÓN</span>
             <b>{game.best.toLocaleString("es-ES")}</b>
           </div>
-          <span className={BUTTON_CLASS[game.color]}>JUGAR</span>
+          <span className={BUTTON_CLASS[game.color]} onClick={onPlay}>
+            JUGAR
+          </span>
         </div>
       </div>
     </Link>

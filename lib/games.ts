@@ -11,6 +11,7 @@ export interface Game {
   color: AccentColor;
   best: number;
   plays: string;
+  playable?: true; // true = juego real con ruta propia en /games/{id}/play
 }
 
 export const GAMES: Game[] = [
@@ -102,10 +103,26 @@ export const GAMES: Game[] = [
     best: 24,
     plays: "4.2K",
   },
+  {
+    id: "asteroids",
+    title: "ASTEROIDS",
+    short: "Gira, acelera y dispara para sobrevivir al campo de asteroides.",
+    long: "Controla tu nave con inercia real en un espacio sin bordes. Cada asteroide grande se parte en fragmentos más pequeños y rápidos, y cada oleada trae más que la anterior. Atrapa el power-up 3x para disparar en abanico.",
+    cat: "SHOOTER",
+    cover: "cover-asteroids",
+    color: "magenta",
+    best: 0,
+    plays: "0",
+    playable: true,
+  },
 ];
 
 export const CATS = ["TODOS", "ARCADE", "PUZZLE", "SHOOTER", "VERSUS"] as const;
 
 export function getGame(id: string): Game | undefined {
   return GAMES.find((g) => g.id === id);
+}
+
+export function getPlayHref(game: Game): string {
+  return game.playable ? `/games/${game.id}/play` : `/jugar/${game.id}`;
 }

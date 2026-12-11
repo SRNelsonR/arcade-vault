@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Leaderboard } from "@/components/leaderboard";
-import { GAMES, getGame } from "@/lib/games";
+import { GAMES, getGame, getPlayHref } from "@/lib/games";
 
 // Los ids desconocidos se resuelven con notFound() (dynamicParams no es compatible con cacheComponents).
 export function generateStaticParams() {
@@ -51,7 +51,7 @@ export default async function GameDetailPage({
             </div>
           </div>
           <div className="detail-actions">
-            <Link href={`/jugar/${game.id}`} className="btn xl pulse">
+            <Link href={getPlayHref(game)} className="btn xl pulse">
               ▶  JUGAR AHORA
             </Link>
             <Link href="/games" className="btn ghost lg">
