@@ -1,6 +1,6 @@
 # SPEC 05 — Juego ASTEROIDS jugable en su propia ruta
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 01, SPEC 02
 > **Fecha:** 2026-12-09
 > **Objetivo:** Portar a TypeScript el juego de `references/started-games/02-asteroids/` como el juego nuevo `asteroids` (ASTEROIDS), jugable en `/games/asteroids/play` con el HUD y el modal de fin del vault, sin mezclarse con el juego simulado `rocas`.
@@ -126,29 +126,29 @@ Cada paso deja la app arrancable con `npm run dev`.
 
 ## Criterios de aceptación
 
-- [ ] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
-- [ ] La Biblioteca muestra 9 tarjetas; ASTEROIDS aparece con el chip `SHOOTER` y su portada no es igual a la de ROCAS.
-- [ ] `/juegos/asteroids` muestra el Detalle de ASTEROIDS y JUGAR AHORA navega a `/games/asteroids/play`.
-- [ ] `/jugar/asteroids` muestra la página 404 del vault.
-- [ ] `/jugar/rocas` sigue siendo el reproductor simulado y se ve igual que antes.
-- [ ] En `/games/asteroids/play` las flechas giran y aceleran la nave, y Espacio dispara.
-- [ ] Destruir un asteroide grande, mediano y pequeño suma 20, 50 y 100 puntos, y el HUD lo muestra al instante.
-- [ ] Perder una vida reduce los ♥ del HUD de 3 a 2.
-- [ ] Al vaciar la pantalla de asteroides, el HUD pasa a Nivel 02.
-- [ ] P, Esc y el botón PAUSA congelan el juego y muestran "EN PAUSA"; el botón cambia a REANUDAR. Repetirlo lo reanuda.
-- [ ] Cambiar de pestaña del navegador pausa el juego.
-- [ ] Con el juego montado, flechas y Espacio no hacen scroll de la página.
-- [ ] El HUD del canvas y el de React muestran la misma puntuación, nivel y vidas.
-- [ ] Al terminar la partida, el canvas pinta GAME OVER con la puntuación y no muestra "ESPACIO PARA REINICIAR".
-- [ ] Perder la última vida, o pulsar FIN, abre el modal "FIN DEL JUEGO" con la puntuación final.
-- [ ] GUARDAR PUNTUACIÓN escribe en `av_scores` una entrada con `game: "asteroids"`.
-- [ ] La puntuación guardada aparece en `/juegos/asteroids` y en la pestaña ASTEROIDS de `/salon`.
-- [ ] Sin puntuaciones guardadas, el Detalle y el Salón de ASTEROIDS muestran "SIN PUNTUACIONES AÚN" sin errores en consola.
-- [ ] Las puntuaciones de ASTEROIDS no aparecen en ROCAS, ni las de ROCAS en ASTEROIDS.
-- [ ] JUGAR DE NUEVO reinicia con puntuación 0, 3 vidas y Nivel 01.
-- [ ] Espacio con el modal abierto no reinicia la partida.
-- [ ] Tras salir de `/games/asteroids/play` con SALIR, pulsar flechas o Espacio en otra página no lanza errores y la página hace scroll con normalidad.
-- [ ] Recargar `/games/asteroids/play` no produce errores de hydration en la consola.
+- [x] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
+- [x] La Biblioteca muestra 9 tarjetas; ASTEROIDS aparece con el chip `SHOOTER` y su portada no es igual a la de ROCAS.
+- [x] `/juegos/asteroids` muestra el Detalle de ASTEROIDS y JUGAR AHORA navega a `/games/asteroids/play`.
+- [x] `/jugar/asteroids` muestra la página 404 del vault.
+- [x] `/jugar/rocas` sigue siendo el reproductor simulado y se ve igual que antes.
+- [x] En `/games/asteroids/play` las flechas giran y aceleran la nave, y Espacio dispara.
+- [x] Destruir un asteroide grande, mediano y pequeño suma 20, 50 y 100 puntos, y el HUD lo muestra al instante.
+- [x] Perder una vida reduce los ♥ del HUD de 3 a 2.
+- [x] Al vaciar la pantalla de asteroides, el HUD pasa a Nivel 02.
+- [x] P, Esc y el botón PAUSA congelan el juego y muestran "EN PAUSA"; el botón cambia a REANUDAR. Repetirlo lo reanuda.
+- [x] Cambiar de pestaña del navegador pausa el juego.
+- [x] Con el juego montado, flechas y Espacio no hacen scroll de la página.
+- [x] El HUD del canvas y el de React muestran la misma puntuación, nivel y vidas.
+- [x] Al terminar la partida, el canvas pinta GAME OVER con la puntuación y no muestra "ESPACIO PARA REINICIAR".
+- [x] Perder la última vida, o pulsar FIN, abre el modal "FIN DEL JUEGO" con la puntuación final.
+- [x] GUARDAR PUNTUACIÓN escribe en `av_scores` una entrada con `game: "asteroids"`.
+- [x] La puntuación guardada aparece en `/juegos/asteroids` y en la pestaña ASTEROIDS de `/salon`.
+- [x] Sin puntuaciones guardadas, el Detalle y el Salón de ASTEROIDS muestran "SIN PUNTUACIONES AÚN" sin errores en consola.
+- [x] Las puntuaciones de ASTEROIDS no aparecen en ROCAS, ni las de ROCAS en ASTEROIDS.
+- [x] JUGAR DE NUEVO reinicia con puntuación 0, 3 vidas y Nivel 01.
+- [x] Espacio con el modal abierto no reinicia la partida.
+- [x] Tras salir de `/games/asteroids/play` con SALIR, pulsar flechas o Espacio en otra página no lanza errores y la página hace scroll con normalidad.
+- [x] Recargar `/games/asteroids/play` no produce errores de hydration en la consola.
 
 ---
 
