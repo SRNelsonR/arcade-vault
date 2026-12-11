@@ -623,9 +623,20 @@
   text-align: center;
   font-family: var(--pixel);
   font-size: 10px;
-  color: var(--ink-faint);
+  color: var(--ink-dim);
   letter-spacing: 0.14em;
+  line-height: 1.8;
 }
+.scores-empty.error { color: var(--magenta); }
+.scores-empty.error p { margin: 10px 0 18px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; color: var(--ink-dim); }
+
+.ghost-row { display: grid; grid-template-columns: 52px 1fr 72px; gap: 12px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line-2); }
+.ghost-rk { font-family: var(--pixel); font-size: 11px; color: var(--ink-faint); }
+.ghost-bar { height: 10px; width: 55%; background: var(--line); animation: ghost 1.2s steps(4, end) infinite alternate; }
+.ghost-bar.short { width: 100%; }
+.ghost-row:nth-child(odd) .ghost-bar:not(.short) { width: 40%; }
+@keyframes ghost { from { opacity: 0.3; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ghost-bar { animation: none; } }
 
 /* ===== player ===== */
 .av-player {
@@ -811,6 +822,8 @@
 }
 .modal .input-row input:focus { border-color: var(--cyan); box-shadow: 0 0 10px rgba(0,245,255,0.35); }
 .modal .actions { display: flex; gap: 10px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+.modal .note { margin: 18px 0 0; font-family: var(--mono); font-size: 12px; line-height: 1.6; color: var(--ink-dim); }
+.modal .note.error { margin-top: 10px; color: var(--magenta); }
 .toast-saved {
   font-family: var(--pixel);
   font-size: 11px;
@@ -928,7 +941,7 @@
 .podium-slot.silver .rank-num { color: var(--silver); }
 .podium-slot.bronze .rank-num { color: var(--bronze); }
 .podium-slot .name { font-family: var(--pixel); font-size: 12px; margin-top: 8px; letter-spacing: 0.06em; }
-.podium-slot .game { font-family: var(--mono); font-size: 11px; color: var(--magenta); margin-top: 6px; letter-spacing: 0.12em; }
+.podium-slot .game { font-family: var(--mono); font-size: 11px; margin-top: 6px; letter-spacing: 0.12em; }
 .podium-slot .score { font-family: var(--pixel); font-size: 16px; color: var(--cyan); margin-top: 8px; text-shadow: 0 0 8px rgba(0,245,255,0.5); }
 .podium-slot .date { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); margin-top: 6px; letter-spacing: 0.12em; }
 
@@ -946,7 +959,6 @@
   gap: 10px;
 }
 .hall-table.with-game .th, .hall-table.with-game .tr:not(.you-label) { grid-template-columns: 70px 1fr 1fr 1fr 140px; }
-.hall-table .tr .gm { color: var(--ink-dim); }
 .hall-table .th {
   font-family: var(--pixel); font-size: 10px;
   color: var(--ink-faint); letter-spacing: 0.16em;

@@ -12,14 +12,23 @@ const TOP_CLASS = ["top1", "top2", "top3"];
 const fmt = (n: number) => n.toLocaleString("es-ES");
 const pad = (n: number) => String(n).padStart(2, "0");
 
+// El color de cada juego permite distinguirlos de un vistazo en GLOBAL.
+function GameName({ game, className }: { game?: Game; className: string }) {
+  return (
+    <div className={className} style={game && { color: `var(--${game.color})` }}>
+      {game?.title ?? "—"}
+    </div>
+  );
+}
+
 function PodiumSlot({
   row,
-  gameTitle,
+  game,
   className,
   place,
 }: {
   row?: ScoreRow;
-  gameTitle?: string; // solo en GLOBAL
+  game?: Game; // solo en GLOBAL
   className: string;
   place: string;
 }) {
@@ -27,7 +36,7 @@ function PodiumSlot({
     <div className={"podium-slot " + className}>
       <div className="rank-num">{place}</div>
       <div className="name">{row?.name ?? "—"}</div>
-      {gameTitle && <div className="game">{gameTitle}</div>}
+      {game && <GameName game={game} className="game" />}
       <div className="score">{row ? fmt(row.score) : "—"}</div>
       <div className="date">{row?.date ?? "—"}</div>
     </div>
@@ -42,8 +51,8 @@ export function HallOfFame({ games }: { games: Game[] }) {
   const game = playable.find((g) => g.id === tab);
   const isGlobal = !game;
   // En GLOBAL cada puntuación indica de qué juego es.
-  const titleOf = (row?: ScoreRow | null) =>
-    isGlobal && row ? (games.find((g) => g.id === row.gameId)?.title ?? row.gameId) : undefined;
+  const gameOf = (row?: ScoreRow | null) => games.find((g) => g.id === row?.gameId);
+  const podiumGame = (row?: ScoreRow) => (isGlobal ? gameOf(row) : undefined);
 
   const scores = useScores({ gameId: game?.id, bestName: user?.name });
   const rows = scores.status === "ready" ? scores.rows : [];
@@ -81,18 +90,18 @@ export function HallOfFame({ games }: { games: Game[] }) {
       </div>
 
       <div className="podium">
-        <PodiumSlot row={second} gameTitle={titleOf(second)} className="silver" place="02" />
+        <PodiumSlot row={second} game={podiumGame(second)} className="silver" place="02" />
         <div className="podium-slot gold">
           <div className="pixel" style={{ fontSize: 9, color: "var(--gold)", letterSpacing: "0.18em" }}>
             CAMPEÓN
           </div>
           <div className="rank-num" style={{ fontSize: 36, marginTop: 4 }}>01</div>
           <div className="name">{first?.name ?? "—"}</div>
-          {titleOf(first) && <div className="game">{titleOf(first)}</div>}
+          {podiumGame(first) && <GameName game={podiumGame(first)} className="game" />}
           <div className="score" style={{ fontSize: 20 }}>{first ? fmt(first.score) : "—"}</div>
           <div className="date">{first?.date ?? "—"}</div>
         </div>
-        <PodiumSlot row={third} gameTitle={titleOf(third)} className="bronze" place="03" />
+        <PodiumSlot row={third} game={podiumGame(third)} className="bronze" place="03" />
       </div>
 
       <div className={"hall-table" + (isGlobal ? " with-game" : "")}>
@@ -112,7 +121,7 @@ export function HallOfFame({ games }: { games: Game[] }) {
           >
             <div className="rk">#{pad(r.rank)}</div>
             <div className="pl">{r.name}</div>
-            {isGlobal && <div className="gm">{titleOf(r)}</div>}
+            {isGlobal && <GameName game={gameOf(r)} className="gm" />}
             <div className="sc">{fmt(r.score)}</div>
             <div className="dt">{r.date}</div>
           </div>
@@ -127,7 +136,7 @@ export function HallOfFame({ games }: { games: Game[] }) {
                 {best ? `#${pad(best.rank)}` : "—"}
               </div>
               <div className="pl" style={{ color: "var(--yellow)" }}>{user.name}</div>
-              {isGlobal && <div className="gm">{titleOf(best) ?? "—"}</div>}
+              {isGlobal && <GameName game={gameOf(best)} className="gm" />}
               <div className="sc" style={{ color: "var(--yellow)", textShadow: "0 0 6px rgba(245,255,0,0.5)" }}>
                 {best ? fmt(best.score) : "—"}
               </div>

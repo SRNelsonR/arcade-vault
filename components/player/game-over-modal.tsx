@@ -1,21 +1,17 @@
 import Link from "next/link";
-
 export type SaveStatus = "idle" | "saving" | "saved" | "error";
-
 interface SaveControls {
   name: string;
   onNameChange: (name: string) => void;
   status: SaveStatus;
   onSave: () => void;
 }
-
 interface GameOverModalProps {
   score: number;
   /** Sin él, la puntuación no se puede guardar (juegos simulados). */
   save?: SaveControls;
   onRestart: () => void;
 }
-
 export function GameOverModal({ score, save, onRestart }: GameOverModalProps) {
   return (
     <div className="modal-bd">
@@ -26,9 +22,7 @@ export function GameOverModal({ score, save, onRestart }: GameOverModalProps) {
         {save ? (
           <SaveForm {...save} />
         ) : (
-          <div className="final-label" style={{ marginTop: 18 }}>
-            JUEGO SIMULADO: LA PUNTUACIÓN NO SE GUARDA
-          </div>
+          <p className="note">JUEGO SIMULADO: LA PUNTUACIÓN NO SE GUARDA</p>
         )}
         <div className="actions">
           <button type="button" className="btn" onClick={onRestart}>
@@ -42,12 +36,10 @@ export function GameOverModal({ score, save, onRestart }: GameOverModalProps) {
     </div>
   );
 }
-
 function SaveForm({ name, onNameChange, status, onSave }: SaveControls) {
   if (status === "saved") {
     return <div className="toast-saved">▸ PUNTUACIÓN GUARDADA_</div>;
   }
-
   const saving = status === "saving";
   return (
     <>
@@ -75,13 +67,9 @@ function SaveForm({ name, onNameChange, status, onSave }: SaveControls) {
         </button>
       </div>
       {status === "error" && (
-        <div
-          role="alert"
-          className="final-label"
-          style={{ color: "var(--magenta)" }}
-        >
-          NO SE PUDO GUARDAR. REVISA TU CONEXIÓN.
-        </div>
+        <p role="alert" className="note error">
+          No se pudo guardar. Revisa tu conexión y pulsa REINTENTAR.
+        </p>
       )}
     </>
   );
