@@ -553,6 +553,8 @@
   margin: 48px auto;
   padding: 0 32px;
 }
+/* Sin leaderboard (juegos simulados): una sola columna centrada. */
+.av-detail.solo { grid-template-columns: minmax(0, 760px); justify-content: center; }
 @media (max-width: 900px) { .av-detail { grid-template-columns: 1fr; } }
 .detail-cover {
   aspect-ratio: 16 / 10;

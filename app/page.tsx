@@ -63,7 +63,7 @@ export default async function Home() {
         </div>
       </Reveal>
 
-      {/* GAMES PREVIEW */}
+      {/* VISTA PREVIA DE JUEGOS */}
       <Reveal className="home-section">
         <div className="section-head">
           <div className="kicker pixel neon-cyan">{"// 02"}</div>

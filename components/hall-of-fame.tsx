@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { ScoresStatus } from "@/components/scores-status";
 import type { Game } from "@/lib/games";
-import { formatDate, mergeScores, seededScores, type ScoreRow } from "@/lib/scores";
+import type { ScoreRow } from "@/lib/scores";
 import { useSession } from "@/lib/session";
+import { useScores } from "@/lib/use-scores";
 
 const TOP_CLASS = ["top1", "top2", "top3"];
 const fmt = (n: number) => n.toLocaleString("es-ES");
@@ -22,35 +24,15 @@ function PodiumSlot({ row, className, place }: { row?: ScoreRow; className: stri
 }
 
 export function HallOfFame({ games }: { games: Game[] }) {
-  const { user, scores } = useSession();
-  const [tab, setTab] = useState(games[0].id);
-  const game = games.find((g) => g.id === tab) ?? games[0];
+  const { user } = useSession();
+  // Solo los juegos reales tienen puntuaciones.
+  const playable = games.filter((g) => g.playable);
+  const [tab, setTab] = useState(playable[0]?.id);
+  const game = playable.find((g) => g.id === tab) ?? playable[0];
 
-  // Los juegos reales solo muestran puntuaciones guardadas, sin filas mock.
-  const mock = useMemo(
-    () => (game.playable ? [] : seededScores(tab.length * 23 + 7, 12)),
-    [game, tab],
-  );
-  const rows = useMemo(() => mergeScores(mock, scores, tab).slice(0, 12), [mock, scores, tab]);
-
-  // Mejor marca del usuario en este juego (puntajes guardados con su nombre).
-  const best = useMemo(() => {
-    if (!user) return null;
-    return (
-      scores
-        .filter((s) => s.game === tab && s.name === user.name)
-        .sort((a, b) => b.score - a.score)[0] ?? null
-    );
-  }, [user, scores, tab]);
-
-  const bestRank = useMemo(() => {
-    if (!best) return null;
-    const all = [
-      ...mock.map((r) => r.score),
-      ...scores.filter((s) => s.game === tab).map((s) => s.score),
-    ];
-    return all.filter((s) => s > best.score).length + 1;
-  }, [best, mock, scores, tab]);
+  const scores = useScores({ gameId: game?.id, bestName: user?.name });
+  const rows = scores.status === "ready" ? scores.rows : [];
+  const best = scores.status === "ready" ? scores.best : null;
 
   const [first, second, third] = rows;
 
@@ -64,7 +46,7 @@ export function HallOfFame({ games }: { games: Game[] }) {
       </div>
 
       <div className="hall-tabs">
-        {games.map((g) => (
+        {playable.map((g) => (
           <button
             key={g.id}
             type="button"
@@ -97,10 +79,10 @@ export function HallOfFame({ games }: { games: Game[] }) {
           <div>PUNTUACIÓN</div>
           <div>FECHA</div>
         </div>
-        {rows.length === 0 && <div className="scores-empty">SIN PUNTUACIONES AÚN</div>}
+        {rows.length === 0 && <ScoresStatus status={scores.status} onRetry={scores.retry} />}
         {rows.map((r, i) => (
           <div
-            key={`${r.name}-${r.score}-${i}`}
+            key={r.rank}
             className={"tr" + (i < 3 ? " " + TOP_CLASS[i] : "")}
             style={{ animationDelay: `${i * 50}ms` }}
           >
@@ -110,18 +92,18 @@ export function HallOfFame({ games }: { games: Game[] }) {
             <div className="dt">{r.date}</div>
           </div>
         ))}
-        {user && (
+        {user && scores.status === "ready" && (
           <>
-            <div className="tr you-label">▸ TU MEJOR MARCA EN {game.title}</div>
+            <div className="tr you-label">▸ TU MEJOR MARCA EN {game?.title}</div>
             <div className="tr you" style={{ animationDelay: `${rows.length * 50 + 50}ms` }}>
               <div className="rk" style={{ color: "var(--yellow)" }}>
-                {bestRank ? `#${pad(bestRank)}` : "—"}
+                {best ? `#${pad(best.rank)}` : "—"}
               </div>
               <div className="pl" style={{ color: "var(--yellow)" }}>{user.name}</div>
               <div className="sc" style={{ color: "var(--yellow)", textShadow: "0 0 6px rgba(245,255,0,0.5)" }}>
                 {best ? fmt(best.score) : "—"}
               </div>
-              <div className="dt">{best ? formatDate(best.at) : "SIN MARCA AÚN"}</div>
+              <div className="dt">{best ? best.date : "SIN MARCA AÚN"}</div>
             </div>
           </>
         )}

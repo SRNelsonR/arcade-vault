@@ -20,7 +20,7 @@ export default async function GameDetailPage({
   if (!game) notFound();
 
   return (
-    <div className="av-detail fade-in">
+    <div className={"av-detail fade-in" + (game.playable ? "" : " solo")}>
       <div>
         <div className="detail-cover">
           <div className={"cover-bg " + game.cover}></div>
@@ -63,9 +63,11 @@ export default async function GameDetailPage({
         </div>
       </div>
 
-      <aside>
-        <Leaderboard game={game} />
-      </aside>
+      {game.playable && (
+        <aside>
+          <Leaderboard game={game} />
+        </aside>
+      )}
     </div>
   );
 }

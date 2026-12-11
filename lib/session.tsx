@@ -8,16 +8,11 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import type { SavedScore } from "./scores";
-
-export type { SavedScore };
-
 export interface SessionUser {
   name: string;
 }
 
 const USER_KEY = "av_user";
-const SCORES_KEY = "av_scores";
 
 // --- Mini store sobre localStorage (con respaldo en memoria si está bloqueado) ---
 
@@ -70,15 +65,11 @@ function parse<T>(raw: string | null, fallback: T): T {
 interface SessionContextValue {
   /** null = invitado / sin sesión (también durante SSR y la hidratación). */
   user: SessionUser | null;
-  scores: SavedScore[];
   login: (user: SessionUser | null) => void;
   signOut: () => void;
-  saveScore: (entry: Omit<SavedScore, "at">) => void;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
-
-const EMPTY_SCORES: SavedScore[] = [];
 
 export function SessionProvider({ children }: { children: ReactNode }) {
   // Los snapshots son strings (estables por valor); en el servidor y durante la
@@ -88,14 +79,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     () => read(USER_KEY),
     () => null,
   );
-  const rawScores = useSyncExternalStore(
-    subscribe,
-    () => read(SCORES_KEY),
-    () => null,
-  );
-
   const user = useMemo(() => parse<SessionUser | null>(rawUser, null), [rawUser]);
-  const scores = useMemo(() => parse<SavedScore[]>(rawScores, EMPTY_SCORES), [rawScores]);
 
   const login = useCallback((u: SessionUser | null) => {
     write(USER_KEY, u ? JSON.stringify(u) : null);
@@ -105,15 +89,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     write(USER_KEY, null);
   }, []);
 
-  const saveScore = useCallback((entry: Omit<SavedScore, "at">) => {
-    const all = parse<SavedScore[]>(read(SCORES_KEY), []);
-    all.push({ ...entry, at: Date.now() });
-    write(SCORES_KEY, JSON.stringify(all));
-  }, []);
-
   const value = useMemo(
-    () => ({ user, scores, login, signOut, saveScore }),
-    [user, scores, login, signOut, saveScore],
+    () => ({ user, login, signOut }),
+    [user, login, signOut],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
