@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { GameOverModal } from "@/components/player/game-over-modal";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { GameOverModal, type SaveStatus } from "@/components/player/game-over-modal";
 import { PlayerHud } from "@/components/player/player-hud";
 import { H, START_LIVES, W } from "@/games/asteroids/constants";
 import {
@@ -9,7 +9,10 @@ import {
   type AsteroidsGame,
   type AsteroidsSnapshot,
 } from "@/games/asteroids/engine";
+import { rememberPlayerName, useRememberedPlayerName } from "@/lib/player-name";
+import { insertScore, toPlayerName } from "@/lib/scores";
 import { useSession } from "@/lib/session";
+import { createClient } from "@/lib/supabase/client";
 
 const INITIAL: AsteroidsSnapshot = {
   score: 0,
@@ -20,16 +23,27 @@ const INITIAL: AsteroidsSnapshot = {
 };
 
 export function AsteroidsPlayer() {
-  const { user, saveScore } = useSession();
+  const { user } = useSession();
+  const rememberedName = useRememberedPlayerName();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const gameRef = useRef<AsteroidsGame | null>(null);
   const [snapshot, setSnapshot] = useState(INITIAL);
   const [finalScore, setFinalScore] = useState<number | null>(null); // null = partida en curso
-  const [saved, setSaved] = useState(false);
-  // null = el jugador aún no editó el nombre; se usa el de la sesión (o INVITADO).
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>("idle");
+  // Cambia con cada partida: una respuesta de guardado de otra partida se ignora.
+  const roundRef = useRef(0);
+  // Evita dos inserciones si se pulsa GUARDAR antes de que se repinte el botón.
+  const savingRef = useRef(false);
+  // null = el jugador aún no editó el nombre; se usa el recordado, el de la sesión o INVITADO.
   const [nameDraft, setNameDraft] = useState<string | null>(null);
 
-  const name = nameDraft ?? user?.name ?? "INVITADO";
+  const name = nameDraft ?? (rememberedName ?? user?.name ?? "INVITADO").slice(0, 10);
+
+  const resetSave = useCallback(() => {
+    roundRef.current += 1;
+    savingRef.current = false;
+    setSaveStatus("idle");
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -44,20 +58,39 @@ export function AsteroidsPlayer() {
       gameRef.current = null;
       // Next conserva el estado de la ruta oculta: la partida se descarta sin guardar.
       setFinalScore(null);
-      setSaved(false);
+      resetSave();
     };
-  }, []);
+  }, [resetSave]);
 
   const restart = () => {
     setFinalScore(null);
-    setSaved(false);
+    resetSave();
     gameRef.current?.restart();
   };
 
-  const handleSave = () => {
-    if (finalScore === null) return;
-    saveScore({ game: "asteroids", score: finalScore, name: name.trim() || "INVITADO" });
-    setSaved(true);
+  const handleSave = async () => {
+    if (finalScore === null || savingRef.current) return;
+    savingRef.current = true;
+    const round = roundRef.current;
+    const playerName = toPlayerName(name);
+    rememberPlayerName(playerName);
+    setSaveStatus("saving");
+
+    let result: SaveStatus = "saved";
+    try {
+      await insertScore(createClient(), {
+        gameId: "asteroids",
+        name: playerName,
+        score: finalScore,
+      });
+    } catch (error) {
+      console.error(error);
+      result = "error";
+    }
+
+    if (round !== roundRef.current) return;
+    savingRef.current = false;
+    setSaveStatus(result);
   };
 
   return (
@@ -106,10 +139,7 @@ export function AsteroidsPlayer() {
       {finalScore !== null && (
         <GameOverModal
           score={finalScore}
-          name={name}
-          onNameChange={setNameDraft}
-          saved={saved}
-          onSave={handleSave}
+          save={{ name, onNameChange: setNameDraft, status: saveStatus, onSave: handleSave }}
           onRestart={restart}
         />
       )}
