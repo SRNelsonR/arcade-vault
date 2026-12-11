@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { GAMES } from "@/lib/games";
+import type { Game } from "@/lib/games";
 import { formatDate, mergeScores, seededScores, type ScoreRow } from "@/lib/scores";
 import { useSession } from "@/lib/session";
 
@@ -21,10 +21,10 @@ function PodiumSlot({ row, className, place }: { row?: ScoreRow; className: stri
   );
 }
 
-export function HallOfFame() {
+export function HallOfFame({ games }: { games: Game[] }) {
   const { user, scores } = useSession();
-  const [tab, setTab] = useState(GAMES[0].id);
-  const game = GAMES.find((g) => g.id === tab) ?? GAMES[0];
+  const [tab, setTab] = useState(games[0].id);
+  const game = games.find((g) => g.id === tab) ?? games[0];
 
   // Los juegos reales solo muestran puntuaciones guardadas, sin filas mock.
   const mock = useMemo(
@@ -64,7 +64,7 @@ export function HallOfFame() {
       </div>
 
       <div className="hall-tabs">
-        {GAMES.map((g) => (
+        {games.map((g) => (
           <button
             key={g.id}
             type="button"

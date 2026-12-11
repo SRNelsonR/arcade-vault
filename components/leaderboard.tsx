@@ -1,20 +1,20 @@
 "use client";
 
 import { useMemo } from "react";
-import { getGame } from "@/lib/games";
+import type { Game } from "@/lib/games";
 import { mergeScores, seededScores } from "@/lib/scores";
 import { useSession } from "@/lib/session";
 
 const TOP_CLASS = ["top1", "top2", "top3"];
 
-export function Leaderboard({ gameId }: { gameId: string }) {
+export function Leaderboard({ game }: { game: Game }) {
   const { scores } = useSession();
 
   const rows = useMemo(() => {
     // Los juegos reales solo muestran puntuaciones guardadas, sin filas mock.
-    const mock = getGame(gameId)?.playable ? [] : seededScores(gameId.length * 17 + 3, 10);
-    return mergeScores(mock, scores, gameId).slice(0, 10);
-  }, [gameId, scores]);
+    const mock = game.playable ? [] : seededScores(game.id.length * 17 + 3, 10);
+    return mergeScores(mock, scores, game.id).slice(0, 10);
+  }, [game, scores]);
 
   return (
     <div className="leaderboard">
