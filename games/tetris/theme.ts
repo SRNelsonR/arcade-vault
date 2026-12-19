@@ -1,6 +1,7 @@
 // PROVISIONAL (SPEC 07, paso 3): paleta basada en los tokens neón del vault.
 // La definitiva se diseña con /frontend-design en el paso 7.
 export const THEME = {
+  background: "#05040f",
   /** Color por tipo de pieza (índice 1..8; el 0 no se usa). 8 = tuerca metálica. */
   pieces: [
     "",
