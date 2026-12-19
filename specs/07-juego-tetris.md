@@ -1,6 +1,6 @@
 # SPEC 07 — Juego TETRIS jugable en su propia ruta con leaderboard
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** SPEC 05, SPEC 06
 > **Fecha:** 2026-12-18
 > **Objetivo:** Portar a TypeScript el juego de `references/started-games/03-tetris/` como el juego nuevo `tetris` (TETRIS), jugable en `/games/tetris/play` con el HUD y el modal del vault y su leaderboard en Supabase.
