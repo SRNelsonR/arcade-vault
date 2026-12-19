@@ -734,6 +734,80 @@
     filter: drop-shadow(0 0 8px rgba(0, 245, 255, 0.4));
     image-rendering: pixelated;
   }
+  /* TETRIS (SPEC 07): tablero vertical 1:2 + panel lateral dentro de la pantalla CRT 4:3.
+     Las medidas usan cqw (ancho de .tetris-screen) para que todo escale con el CRT. */
+  .tetris-screen {
+    container-type: inline-size;
+  }
+  .tetris-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 4cqw;
+    padding: 1.5cqw 0;
+  }
+  .tetris-board {
+    height: 100%;
+    width: auto;
+    aspect-ratio: 1 / 2;
+    background: #05040f;
+    box-shadow:
+      0 0 0 1px rgba(0, 245, 255, 0.35),
+      0 0 16px rgba(0, 245, 255, 0.18);
+  }
+  .tetris-panel {
+    width: 30%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-family: var(--pixel);
+  }
+  .tetris-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8cqw;
+  }
+  .tetris-label {
+    font-size: clamp(5px, 1.3cqw, 11px);
+    letter-spacing: 0.16em;
+    color: var(--ink-dim);
+  }
+  .tetris-value {
+    font-size: clamp(8px, 2.6cqw, 22px);
+    color: var(--cyan);
+    text-shadow: 0 0 8px rgba(0, 245, 255, 0.5);
+  }
+  .tetris-next {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    width: 60%;
+    aspect-ratio: 1;
+    gap: 1px;
+  }
+  .tetris-next-cell {
+    border-radius: 1px;
+  }
+  .tetris-controls ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7cqw;
+    font-size: clamp(5px, 1.2cqw, 10px);
+    color: var(--ink-dim);
+  }
+  .tetris-controls kbd {
+    display: inline-block;
+    margin-right: 0.4cqw;
+    padding: 0.2cqw 0.6cqw;
+    border: 1px solid rgba(138, 143, 181, 0.4);
+    border-radius: 2px;
+    color: var(--ink);
+    font-family: inherit;
+  }
   .cover-snake {
     background: linear-gradient(135deg, #003a2a, #0a0a18);
   }
