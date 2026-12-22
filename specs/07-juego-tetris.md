@@ -1,6 +1,6 @@
 # SPEC 07 — Juego TETRIS jugable en su propia ruta con leaderboard
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 05, SPEC 06
 > **Fecha:** 2026-12-18
 > **Objetivo:** Portar a TypeScript el juego de `references/started-games/03-tetris/` como el juego nuevo `tetris` (TETRIS), jugable en `/games/tetris/play` con el HUD y el modal del vault y su leaderboard en Supabase.
@@ -142,49 +142,49 @@ Cada paso deja la app arrancable con `npm run dev`.
 
 **Comunes a todo juego real:**
 
-- [ ] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
-- [ ] La migración está en `supabase/migrations/` y aplicada; `games` tiene 10 filas y `tetris` tiene `playable = true`.
-- [ ] La Biblioteca muestra 10 tarjetas; TETRIS aparece con el chip `PUZZLE` y su portada no es igual a la de CAÍDA.
-- [ ] `/juegos/tetris` muestra el Detalle y JUGAR AHORA navega a `/games/tetris/play`.
-- [ ] `/jugar/tetris` muestra la página 404 del vault.
-- [ ] Los juegos simulados siguen igual (`/jugar/caida` sin cambios y sin ofrecer guardar).
-- [ ] P, Esc y el botón PAUSA congelan el juego y muestran "EN PAUSA"; el botón cambia a REANUDAR; repetirlo reanuda.
-- [ ] Cambiar de pestaña del navegador pausa el juego.
-- [ ] Con el juego montado, las flechas y Espacio no hacen scroll de la página y escribir en el input del modal funciona.
-- [ ] Al terminar la partida, el canvas pinta GAME OVER con la puntuación y sin texto de reinicio.
-- [ ] Terminar la partida, o pulsar FIN, abre el modal "FIN DEL JUEGO" con la puntuación final.
-- [ ] GUARDAR PUNTUACIÓN crea una fila en `scores` con `game_id = 'tetris'` y `user_id` nulo.
-- [ ] Pulsar GUARDAR dos veces seguidas crea una sola fila.
-- [ ] Sin conexión, guardar muestra un error y conserva la puntuación; REINTENTAR la guarda al volver la conexión.
-- [ ] La puntuación guardada aparece en `/juegos/tetris`, en la pestaña `TETRIS` de `/salon` y en GLOBAL (con el juego indicado).
-- [ ] Sin puntuaciones, el Detalle y el Salón muestran "SÉ EL PRIMERO EN ENTRAR AL SALÓN DE LA FAMA".
-- [ ] Las puntuaciones de `tetris` no aparecen en ningún otro juego, ni las de otros juegos en `tetris`.
-- [ ] El nombre guardado se precarga en la partida siguiente (`av_player_name`).
-- [ ] JUGAR DE NUEVO reinicia con tablero vacío, puntuación 0, 0 líneas y Nivel 01.
-- [ ] Espacio con el modal abierto no reinicia la partida.
-- [ ] Tras salir con SALIR, pulsar flechas o Espacio en otra página no lanza errores y la página hace scroll con normalidad.
-- [ ] Recargar `/games/tetris/play` no produce errores de hydration en la consola.
+- [x] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
+- [x] La migración está en `supabase/migrations/` y aplicada; `games` tiene 10 filas y `tetris` tiene `playable = true`.
+- [x] La Biblioteca muestra 10 tarjetas; TETRIS aparece con el chip `PUZZLE` y su portada no es igual a la de CAÍDA.
+- [x] `/juegos/tetris` muestra el Detalle y JUGAR AHORA navega a `/games/tetris/play`.
+- [x] `/jugar/tetris` muestra la página 404 del vault.
+- [x] Los juegos simulados siguen igual (`/jugar/caida` sin cambios y sin ofrecer guardar).
+- [x] P, Esc y el botón PAUSA congelan el juego y muestran "EN PAUSA"; el botón cambia a REANUDAR; repetirlo reanuda.
+- [x] Cambiar de pestaña del navegador pausa el juego.
+- [x] Con el juego montado, las flechas y Espacio no hacen scroll de la página y escribir en el input del modal funciona.
+- [x] Al terminar la partida, el canvas pinta GAME OVER con la puntuación y sin texto de reinicio.
+- [x] Terminar la partida, o pulsar FIN, abre el modal "FIN DEL JUEGO" con la puntuación final.
+- [x] GUARDAR PUNTUACIÓN crea una fila en `scores` con `game_id = 'tetris'` y `user_id` nulo.
+- [x] Pulsar GUARDAR dos veces seguidas crea una sola fila.
+- [x] Sin conexión, guardar muestra un error y conserva la puntuación; REINTENTAR la guarda al volver la conexión.
+- [x] La puntuación guardada aparece en `/juegos/tetris`, en la pestaña `TETRIS` de `/salon` y en GLOBAL (con el juego indicado).
+- [x] Sin puntuaciones, el Detalle y el Salón muestran "SÉ EL PRIMERO EN ENTRAR AL SALÓN DE LA FAMA".
+- [x] Las puntuaciones de `tetris` no aparecen en ningún otro juego, ni las de otros juegos en `tetris`.
+- [x] El nombre guardado se precarga en la partida siguiente (`av_player_name`).
+- [x] JUGAR DE NUEVO reinicia con tablero vacío, puntuación 0, 0 líneas y Nivel 01.
+- [x] Espacio con el modal abierto no reinicia la partida.
+- [x] Tras salir con SALIR, pulsar flechas o Espacio en otra página no lanza errores y la página hace scroll con normalidad.
+- [x] Recargar `/games/tetris/play` no produce errores de hydration en la consola.
 
 **Específicos del juego:**
 
-- [ ] El tablero tiene 10 columnas × 20 filas y el canvas lógico es de 300×600.
-- [ ] `PIECES` tiene 8 tipos y, en partidas largas, aparece la pieza N (anillo 3×3 gris) además de I, O, T, S, Z, J y L.
-- [ ] ← y → mueven la pieza una columna y no la sacan del tablero ni la meten en bloques fijados.
-- [ ] ↑ y X rotan la pieza en sentido horario; pegada a la pared, la rotación se resuelve con el desplazamiento de `[0, -1, 1, -2, 2]` si cabe.
-- [ ] ↓ baja la pieza una fila y suma 1 punto; si no puede bajar, la fija sin sumar.
-- [ ] Espacio deja caer la pieza hasta la fantasma, la fija y suma 2 puntos por cada celda recorrida.
-- [ ] La pieza fantasma se pinta con opacidad 0,2 en la posición donde aterrizaría la pieza actual.
-- [ ] Completar 1, 2, 3 y 4 líneas a la vez en Nivel 1 suma 100, 300, 500 y 800 puntos; en Nivel 2 suma el doble.
-- [ ] Cada línea completada se elimina, las superiores bajan y el HUD de LINES suma las líneas eliminadas.
-- [ ] Al llegar a 10 líneas el nivel pasa a 02 en el `PlayerHud`; el intervalo de caída es `max(100, 1000 − (nivel − 1) × 90)` ms.
-- [ ] Con una pieza cayendo, EN PAUSA detiene la caída y al reanudar la pieza no salta filas por el tiempo en pausa.
-- [ ] Si una pieza recién generada colisiona al aparecer, la partida termina y se abre el modal.
-- [ ] El panel NEXT muestra la misma pieza (y los mismos colores) que aparece después de fijar la actual.
-- [ ] El `PlayerHud` muestra Puntuación y Nivel iguales a los del estado del motor y Vidas como `—`.
-- [ ] El panel lateral muestra, en este orden, SCORE, LINES, LEVEL, NEXT y CONTROLS, con las etiquetas del original.
-- [ ] SCORE, LINES y LEVEL del panel coinciden con los del estado del motor, y SCORE y LEVEL con los del `PlayerHud`.
+- [x] El tablero tiene 10 columnas × 20 filas y el canvas lógico es de 300×600.
+- [x] `PIECES` tiene 8 tipos y, en partidas largas, aparece la pieza N (anillo 3×3 gris) además de I, O, T, S, Z, J y L.
+- [x] ← y → mueven la pieza una columna y no la sacan del tablero ni la meten en bloques fijados.
+- [x] ↑ y X rotan la pieza en sentido horario; pegada a la pared, la rotación se resuelve con el desplazamiento de `[0, -1, 1, -2, 2]` si cabe.
+- [x] ↓ baja la pieza una fila y suma 1 punto; si no puede bajar, la fija sin sumar.
+- [x] Espacio deja caer la pieza hasta la fantasma, la fija y suma 2 puntos por cada celda recorrida.
+- [x] La pieza fantasma se pinta con opacidad 0,2 en la posición donde aterrizaría la pieza actual.
+- [x] Completar 1, 2, 3 y 4 líneas a la vez en Nivel 1 suma 100, 300, 500 y 800 puntos; en Nivel 2 suma el doble.
+- [x] Cada línea completada se elimina, las superiores bajan y el HUD de LINES suma las líneas eliminadas.
+- [x] Al llegar a 10 líneas el nivel pasa a 02 en el `PlayerHud`; el intervalo de caída es `max(100, 1000 − (nivel − 1) × 90)` ms.
+- [x] Con una pieza cayendo, EN PAUSA detiene la caída y al reanudar la pieza no salta filas por el tiempo en pausa.
+- [x] Si una pieza recién generada colisiona al aparecer, la partida termina y se abre el modal.
+- [x] El panel NEXT muestra la misma pieza (y los mismos colores) que aparece después de fijar la actual.
+- [x] El `PlayerHud` muestra Puntuación y Nivel iguales a los del estado del motor y Vidas como `—`.
+- [x] El panel lateral muestra, en este orden, SCORE, LINES, LEVEL, NEXT y CONTROLS, con las etiquetas del original.
+- [x] SCORE, LINES y LEVEL del panel coinciden con los del estado del motor, y SCORE y LEVEL con los del `PlayerHud`.
 - [ ] CONTROLS lista ← → mover, ↑ rotar, ↓ bajar, Espacio caída y P pausa.
-- [ ] No existe toggle claro/oscuro y no se escribe `tetris-theme` en `localStorage`.
+- [x] No existe toggle claro/oscuro y no se escribe `tetris-theme` en `localStorage`.
 
 ---
 
