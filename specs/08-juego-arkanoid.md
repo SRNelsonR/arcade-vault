@@ -1,6 +1,6 @@
 # SPEC 08 — Juego ARKANOID jugable en su propia ruta con leaderboard
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 05, SPEC 06
 > **Fecha:** 2026-12-21
 > **Objetivo:** Portar a TypeScript el juego de `references/started-games/04-arkanoid/` como el juego nuevo `arkanoid` (ARKANOID), jugable en `/games/arkanoid/play` con el HUD y el modal del vault y su leaderboard en Supabase.
