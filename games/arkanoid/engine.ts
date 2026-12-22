@@ -42,6 +42,8 @@ export interface ArkanoidGame {
   restart(): void; // JUGAR DE NUEVO
   destroy(): void; // cancela rAF y quita listeners
 }
+const SPRITE_PAD = 24; // margen para que quepa el resplandor
+
 interface Block extends Rect {
   color: BlockColor;
   alive: boolean;
@@ -228,68 +230,102 @@ export function createArkanoidGame(
     ctx.fillRect(0, H - 26, W, 26);
   }
 
-  function drawBlock(block: Block) {
-    const { x, y, w, h } = block;
-    const color = THEME.blocks[block.color];
-    const light = lightOn(block);
+  // shadowBlur es caro: cada figura se pinta una vez en un canvas aparte y luego se copia.
+  const sprites = new Map<string, HTMLCanvasElement>();
 
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(x + 2, y + 2, w - 4, h - 4, 3);
-    ctx.fillStyle = color;
-    ctx.globalAlpha = 0.2 + light * 0.5;
-    ctx.fill();
-    ctx.globalAlpha = 0.75 + light * 0.25;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.5;
-    glow(ctx, color, 4 + light * 14);
-    ctx.stroke();
+  /** Copia en (x, y) la figura de w×h; paint la dibuja en (0, 0) la primera vez. */
+  function stamp(
+    key: string,
+    { x, y, w, h }: Rect,
+    paint: (c: CanvasRenderingContext2D) => void,
+  ) {
+    let sprite = sprites.get(key);
+    if (!sprite) {
+      sprite = document.createElement("canvas");
+      sprite.width = w + SPRITE_PAD * 2;
+      sprite.height = h + SPRITE_PAD * 2;
+      const c = sprite.getContext("2d");
+      if (!c) return;
+      c.translate(SPRITE_PAD, SPRITE_PAD);
+      paint(c);
+      sprites.set(key, sprite);
+    }
+    ctx.drawImage(sprite, x - SPRITE_PAD, y - SPRITE_PAD);
+  }
+
+  /** Bloque de vidrio con la luz indicada: 0 apagado, 1 encendido. */
+  function paintBlock(
+    c: CanvasRenderingContext2D,
+    color: string,
+    light: number,
+  ) {
+    c.beginPath();
+    c.roundRect(2, 2, BLOCK_W - 4, BLOCK_H - 4, 3);
+    c.fillStyle = color;
+    c.globalAlpha = 0.2 + light * 0.5;
+    c.fill();
+    c.globalAlpha = 0.75 + light * 0.25;
+    c.strokeStyle = color;
+    c.lineWidth = 1.5;
+    glow(c, color, 4 + light * 14);
+    c.stroke();
 
     // Reflejo en el canto superior del vidrio.
-    ctx.shadowBlur = 0;
-    ctx.globalAlpha = 0.2 + light * 0.7;
-    ctx.fillStyle = THEME.core;
-    ctx.fillRect(x + 6, y + 5, w - 12, 2);
-    ctx.restore();
+    c.shadowBlur = 0;
+    c.globalAlpha = 0.2 + light * 0.7;
+    c.fillStyle = THEME.core;
+    c.fillRect(6, 5, BLOCK_W - 12, 2);
+  }
+
+  function drawBlock(block: Block) {
+    const color = THEME.blocks[block.color];
+    stamp(block.color, block, (c) => paintBlock(c, color, 0));
+
+    // La versión encendida se funde encima según lo cerca que pase la pelota.
+    const light = lightOn(block);
+    if (light === 0) return;
+    ctx.globalAlpha = light;
+    stamp(`${block.color}-lit`, block, (c) => paintBlock(c, color, 1));
+    ctx.globalAlpha = 1;
   }
 
   /** Placa deflectora: la cara que golpea ocupa todo el ancho; por debajo va achaflanada. */
   function drawPaddle() {
-    const { x, y, w, h } = paddle;
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(x + 1, y + 1);
-    ctx.lineTo(x + w - 1, y + 1);
-    ctx.lineTo(x + w - 10, y + h - 1);
-    ctx.lineTo(x + 10, y + h - 1);
-    ctx.closePath();
-    ctx.fillStyle = THEME.paddle;
-    ctx.globalAlpha = 0.35;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = THEME.paddle;
-    ctx.lineWidth = 2;
-    glow(ctx, THEME.paddle, 14);
-    ctx.stroke();
-    ctx.fillStyle = THEME.core;
-    ctx.fillRect(x + 4, y + 1, w - 8, 2);
-    ctx.restore();
+    const { w, h } = paddle;
+    stamp("paddle", paddle, (c) => {
+      c.beginPath();
+      c.moveTo(1, 1);
+      c.lineTo(w - 1, 1);
+      c.lineTo(w - 10, h - 1);
+      c.lineTo(10, h - 1);
+      c.closePath();
+      c.fillStyle = THEME.paddle;
+      c.globalAlpha = 0.35;
+      c.fill();
+      c.globalAlpha = 1;
+      c.strokeStyle = THEME.paddle;
+      c.lineWidth = 2;
+      glow(c, THEME.paddle, 14);
+      c.stroke();
+      c.fillStyle = THEME.core;
+      c.fillRect(4, 1, w - 8, 2);
+    });
   }
 
   function drawBall(x: number, y: number) {
     const r = BALL_SIZE / 2;
-    ctx.save();
-    glow(ctx, THEME.ball, 14);
-    ctx.fillStyle = THEME.ball;
-    ctx.beginPath();
-    ctx.arc(x + r, y + r, r - 1, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = THEME.core;
-    ctx.beginPath();
-    ctx.arc(x + r, y + r, r / 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    stamp("ball", { x, y, w: BALL_SIZE, h: BALL_SIZE }, (c) => {
+      glow(c, THEME.ball, 14);
+      c.fillStyle = THEME.ball;
+      c.beginPath();
+      c.arc(r, r, r - 1, 0, Math.PI * 2);
+      c.fill();
+      c.shadowBlur = 0;
+      c.fillStyle = THEME.core;
+      c.beginPath();
+      c.arc(r, r, r / 2, 0, Math.PI * 2);
+      c.fill();
+    });
   }
 
   /** La luz que la pelota derrama sobre la cancha. */
@@ -323,12 +359,12 @@ export function createArkanoidGame(
     ctx.globalAlpha = 1 - step / EXPLOSION_FRAMES;
     ctx.fillStyle = tint;
     const size = 9 - step * 1.5;
+    ctx.beginPath();
     for (let i = 0; i < 8; i++) {
       const angle = (i / 8) * Math.PI * 2 + 0.4;
       const reach = 8 + step * 9;
       const px = cx + Math.cos(angle) * (reach + w / 5);
       const py = cy + Math.sin(angle) * reach;
-      ctx.beginPath();
       ctx.moveTo(px + Math.cos(angle) * size, py + Math.sin(angle) * size);
       ctx.lineTo(
         px + Math.cos(angle + 2.4) * size,
@@ -338,8 +374,8 @@ export function createArkanoidGame(
         px + Math.cos(angle - 2.4) * size,
         py + Math.sin(angle - 2.4) * size,
       );
-      ctx.fill();
     }
+    ctx.fill();
     ctx.restore();
   }
 
