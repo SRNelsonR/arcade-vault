@@ -8,6 +8,7 @@ import {
   BLOCK_W,
   BLOCKS_ORIGIN_X,
   BLOCKS_ORIGIN_Y,
+  EXPLOSION_FRAMES,
   EXPLOSION_MS,
   H,
   MAX_DT,
@@ -21,7 +22,7 @@ import {
 } from "./constants";
 import { createInput } from "./input";
 import { LEVELS, type BlockColor } from "./levels";
-import { THEME } from "./theme";
+import { glow, THEME } from "./theme";
 import { clampPaddleX, overlaps, type Rect } from "./utils";
 export interface ArkanoidSnapshot {
   score: number;
@@ -195,10 +196,105 @@ export function createArkanoidGame(
     }
   }
   // ── Draw ──────────────────────────────────────────────────────────────────
+  /** Figura neón: relleno translúcido y contorno con resplandor. */
+  function drawNeonRect({ x, y, w, h }: Rect, color: string, radius: number) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x + 2, y + 2, w - 4, h - 4, radius);
+    ctx.fillStyle = color;
+    ctx.globalAlpha = 0.3;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    glow(ctx, color);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBall(x: number, y: number) {
+    const r = BALL_SIZE / 2;
+    ctx.save();
+    glow(ctx, THEME.ball);
+    ctx.fillStyle = THEME.ball;
+    ctx.beginPath();
+    ctx.arc(x + r, y + r, r - 1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /** El bloque se parte en cuatro trozos que se separan y se apagan en 4 fotogramas. */
+  function drawExplosion({ x, y, w, h, color, elapsed }: Explosion) {
+    const step = Math.min(
+      Math.floor((elapsed / EXPLOSION_MS) * EXPLOSION_FRAMES),
+      EXPLOSION_FRAMES - 1,
+    );
+    const spread = 3 + step * 5;
+    const pw = (w / 2) * (1 - step * 0.2);
+    const ph = (h / 2) * (1 - step * 0.2);
+
+    ctx.save();
+    ctx.globalAlpha = 1 - step / EXPLOSION_FRAMES;
+    ctx.fillStyle = THEME.blocks[color];
+    glow(ctx, THEME.blocks[color]);
+    for (const dx of [-1, 1]) {
+      for (const dy of [-1, 1]) {
+        const cx = x + w / 2 + dx * (w / 4 + spread);
+        const cy = y + h / 2 + dy * (h / 4 + spread);
+        ctx.fillRect(cx - pw / 2, cy - ph / 2, pw, ph);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawHUD() {
+    ctx.fillStyle = THEME.text;
+    ctx.font = "bold 18px monospace";
+    ctx.textBaseline = "top";
+
+    ctx.textAlign = "left";
+    ctx.fillText(`SCORE  ${score}`, 14, 12);
+
+    ctx.textAlign = "center";
+    ctx.fillText(`NIVEL ${level}`, W / 2, 12);
+
+    // Vidas como iconos de pelota, alineadas a la derecha.
+    for (let i = 0; i < lives; i++) drawBall(W - 14 - (i + 1) * (BALL_SIZE + 4), 12);
+  }
+
+  function drawEndScreen(title: string) {
+    ctx.fillStyle = THEME.overlay;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.save();
+    glow(ctx, THEME.title);
+    ctx.fillStyle = THEME.title;
+    ctx.font = "bold 46px monospace";
+    ctx.fillText(title, W / 2, H / 2 - 22, W - 40);
+    ctx.restore();
+
+    ctx.fillStyle = THEME.text;
+    ctx.font = "22px monospace";
+    ctx.fillText(`PUNTAJE: ${score}`, W / 2, H / 2 + 28);
+  }
+
   function draw() {
     ctx.fillStyle = THEME.background;
     ctx.fillRect(0, 0, W, H);
+
+    for (const block of blocks) {
+      if (block.alive) drawNeonRect(block, THEME.blocks[block.color], 3);
+    }
+    explosions.forEach(drawExplosion);
+    drawNeonRect(paddle, THEME.paddle, 5);
+    drawBall(ball.x, ball.y);
+
+    if (state === "playing") drawHUD();
+    else drawEndScreen(state === "win" ? "¡Completaste el juego!" : "GAME OVER");
   }
+
   // ── Pausa y bucle ─────────────────────────────────────────────────────────
   function setPaused(value: boolean) {
     if (state !== "playing" || paused === value) return;
