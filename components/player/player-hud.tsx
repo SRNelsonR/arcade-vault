@@ -1,16 +1,14 @@
 import Link from "next/link";
-
 interface PlayerHudProps {
   name: string;
   score: number;
-  lives: number;
+  lives: number | null; // null = el juego no tiene vidas (se muestra "—")
   level: number;
   paused: boolean;
   onTogglePause: () => void;
   onEnd: () => void;
   exitHref: string;
 }
-
 export function PlayerHud({
   name,
   score,
@@ -26,7 +24,9 @@ export function PlayerHud({
       <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
         <div className="hud-stat">
           <div className="l">Jugador</div>
-          <div className="v" style={{ color: "var(--ink)" }}>{name}</div>
+          <div className="v" style={{ color: "var(--ink)" }}>
+            {name}
+          </div>
         </div>
         <div className="hud-stat">
           <div className="l">Puntuación</div>
@@ -34,7 +34,9 @@ export function PlayerHud({
         </div>
         <div className="hud-stat lives">
           <div className="l">Vidas</div>
-          <div className="v">{"♥ ".repeat(lives).trim()}</div>
+          <div className="v">
+            {lives === null ? "—" : "♥ ".repeat(lives).trim()}
+          </div>
         </div>
         <div className="hud-stat level">
           <div className="l">Nivel</div>
