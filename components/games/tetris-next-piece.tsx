@@ -1,5 +1,5 @@
 import { NEXT_GRID, PIECES } from "@/games/tetris/constants";
-import { THEME } from "@/games/tetris/theme";
+import { pieceBackground } from "@/games/tetris/theme";
 /** Vista previa NEXT: la pieza centrada en una cuadrícula de 4×4, como en el original. */
 export function TetrisNextPiece({ type }: { type: number }) {
   const shape = PIECES[type] ?? PIECES[1]!;
@@ -13,7 +13,7 @@ export function TetrisNextPiece({ type }: { type: number }) {
         <span
           key={`${r}-${c}`}
           className="tetris-next-cell"
-          style={value ? { background: THEME.pieces[value] } : undefined}
+          style={value ? { background: pieceBackground(value) } : undefined}
         />,
       );
     }

@@ -170,10 +170,24 @@ export function createTetrisGame(
   function drawBlock(x: number, y: number, type: number, alpha = 1) {
     if (!type) return;
     ctx.globalAlpha = alpha;
-    ctx.fillStyle = THEME.pieces[type];
-    ctx.fillRect(x * BLOCK + 1, y * BLOCK + 1, BLOCK - 2, BLOCK - 2);
+    const px = x * BLOCK + 1;
+    const py = y * BLOCK + 1;
+    const size = BLOCK - 2;
+    if (type === 8) {
+      // La tuerca es de acero: degradado diagonal en vez de un color plano.
+      const steel = ctx.createLinearGradient(px, py, px + size, py + size);
+      steel.addColorStop(0, THEME.steel.light);
+      steel.addColorStop(0.45, THEME.pieces[8]);
+      steel.addColorStop(1, THEME.steel.dark);
+      ctx.fillStyle = steel;
+    } else {
+      ctx.fillStyle = THEME.pieces[type];
+    }
+    ctx.fillRect(px, py, size, size);
     ctx.fillStyle = THEME.highlight;
-    ctx.fillRect(x * BLOCK + 1, y * BLOCK + 1, BLOCK - 2, 4);
+    ctx.fillRect(px, py, size, 4);
+    ctx.fillStyle = THEME.shade;
+    ctx.fillRect(px, py + size - 3, size, 3);
     ctx.globalAlpha = 1;
   }
   function drawPiece(piece: Piece, y: number, alpha = 1) {
