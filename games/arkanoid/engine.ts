@@ -22,7 +22,7 @@ import {
 } from "./constants";
 import { createInput } from "./input";
 import { LEVELS, type BlockColor } from "./levels";
-import { glow, THEME } from "./theme";
+import { glow, pixelFontFamily, THEME } from "./theme";
 import { clampPaddleX, overlaps, type Rect } from "./utils";
 export interface ArkanoidSnapshot {
   score: number;
@@ -59,6 +59,7 @@ export function createArkanoidGame(
   const ctx: CanvasRenderingContext2D = context;
   canvas.width = W;
   canvas.height = H;
+  const font = pixelFontFamily(canvas);
   const paddle: Rect = { x: 0, y: PADDLE_Y, w: PADDLE_W, h: PADDLE_H };
   const ball = { x: 0, y: 0, w: BALL_SIZE, h: BALL_SIZE, vx: 0, vy: 0 };
   let blocks: Block[] = [];
@@ -196,103 +197,205 @@ export function createArkanoidGame(
     }
   }
   // ── Draw ──────────────────────────────────────────────────────────────────
-  /** Figura neón: relleno translúcido y contorno con resplandor. */
-  function drawNeonRect({ x, y, w, h }: Rect, color: string, radius: number) {
+  /** 0..1: cuánta luz de la pelota recibe una figura. */
+  function lightOn({ x, y, w, h }: Rect) {
+    const d = Math.hypot(
+      x + w / 2 - (ball.x + ball.w / 2),
+      y + h / 2 - (ball.y + ball.h / 2),
+    );
+    return Math.max(0, 1 - d / THEME.lightRadius);
+  }
+
+  function drawCourt() {
+    ctx.fillStyle = THEME.background;
+    ctx.fillRect(0, 0, W, H);
+
+    // Paredes y techo, donde la pelota rebota.
+    ctx.strokeStyle = THEME.wall;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(1, H);
+    ctx.lineTo(1, 1);
+    ctx.lineTo(W - 1, 1);
+    ctx.lineTo(W - 1, H);
+    ctx.stroke();
+
+    // Abajo no hay pared: un resplandor avisa de que ahí se pierde.
+    const loss = ctx.createLinearGradient(0, H - 26, 0, H);
+    loss.addColorStop(0, `rgba(${THEME.lossRgb},0)`);
+    loss.addColorStop(1, `rgba(${THEME.lossRgb},0.28)`);
+    ctx.fillStyle = loss;
+    ctx.fillRect(0, H - 26, W, 26);
+  }
+
+  function drawBlock(block: Block) {
+    const { x, y, w, h } = block;
+    const color = THEME.blocks[block.color];
+    const light = lightOn(block);
+
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(x + 2, y + 2, w - 4, h - 4, radius);
+    ctx.roundRect(x + 2, y + 2, w - 4, h - 4, 3);
     ctx.fillStyle = color;
-    ctx.globalAlpha = 0.3;
+    ctx.globalAlpha = 0.2 + light * 0.5;
+    ctx.fill();
+    ctx.globalAlpha = 0.75 + light * 0.25;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.5;
+    glow(ctx, color, 4 + light * 14);
+    ctx.stroke();
+
+    // Reflejo en el canto superior del vidrio.
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 0.2 + light * 0.7;
+    ctx.fillStyle = THEME.core;
+    ctx.fillRect(x + 6, y + 5, w - 12, 2);
+    ctx.restore();
+  }
+
+  /** Placa deflectora: la cara que golpea ocupa todo el ancho; por debajo va achaflanada. */
+  function drawPaddle() {
+    const { x, y, w, h } = paddle;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x + 1, y + 1);
+    ctx.lineTo(x + w - 1, y + 1);
+    ctx.lineTo(x + w - 10, y + h - 1);
+    ctx.lineTo(x + 10, y + h - 1);
+    ctx.closePath();
+    ctx.fillStyle = THEME.paddle;
+    ctx.globalAlpha = 0.35;
     ctx.fill();
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = color;
+    ctx.strokeStyle = THEME.paddle;
     ctx.lineWidth = 2;
-    glow(ctx, color);
+    glow(ctx, THEME.paddle, 14);
     ctx.stroke();
+    ctx.fillStyle = THEME.core;
+    ctx.fillRect(x + 4, y + 1, w - 8, 2);
     ctx.restore();
   }
 
   function drawBall(x: number, y: number) {
     const r = BALL_SIZE / 2;
     ctx.save();
-    glow(ctx, THEME.ball);
+    glow(ctx, THEME.ball, 14);
     ctx.fillStyle = THEME.ball;
     ctx.beginPath();
     ctx.arc(x + r, y + r, r - 1, 0, Math.PI * 2);
     ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = THEME.core;
+    ctx.beginPath();
+    ctx.arc(x + r, y + r, r / 2, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
   }
 
-  /** El bloque se parte en cuatro trozos que se separan y se apagan en 4 fotogramas. */
+  /** La luz que la pelota derrama sobre la cancha. */
+  function drawBallLight() {
+    const cx = ball.x + ball.w / 2;
+    const cy = ball.y + ball.h / 2;
+    const radius = THEME.lightRadius / 2;
+    const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+    halo.addColorStop(0, "rgba(245,255,0,0.16)");
+    halo.addColorStop(1, "rgba(245,255,0,0)");
+    ctx.fillStyle = halo;
+    ctx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
+  }
+
+  /** El vidrio estalla: destello y esquirlas que se alejan y se apagan en 4 fotogramas. */
   function drawExplosion({ x, y, w, h, color, elapsed }: Explosion) {
     const step = Math.min(
       Math.floor((elapsed / EXPLOSION_MS) * EXPLOSION_FRAMES),
       EXPLOSION_FRAMES - 1,
     );
-    const spread = 3 + step * 5;
-    const pw = (w / 2) * (1 - step * 0.2);
-    const ph = (h / 2) * (1 - step * 0.2);
+    const tint = THEME.blocks[color];
+    const cx = x + w / 2;
+    const cy = y + h / 2;
 
     ctx.save();
+    glow(ctx, tint, 12);
+    if (step === 0) {
+      ctx.fillStyle = THEME.core;
+      ctx.fillRect(x + 4, y + 4, w - 8, h - 8);
+    }
     ctx.globalAlpha = 1 - step / EXPLOSION_FRAMES;
-    ctx.fillStyle = THEME.blocks[color];
-    glow(ctx, THEME.blocks[color]);
-    for (const dx of [-1, 1]) {
-      for (const dy of [-1, 1]) {
-        const cx = x + w / 2 + dx * (w / 4 + spread);
-        const cy = y + h / 2 + dy * (h / 4 + spread);
-        ctx.fillRect(cx - pw / 2, cy - ph / 2, pw, ph);
-      }
+    ctx.fillStyle = tint;
+    const size = 9 - step * 1.5;
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2 + 0.4;
+      const reach = 8 + step * 9;
+      const px = cx + Math.cos(angle) * (reach + w / 5);
+      const py = cy + Math.sin(angle) * reach;
+      ctx.beginPath();
+      ctx.moveTo(px + Math.cos(angle) * size, py + Math.sin(angle) * size);
+      ctx.lineTo(
+        px + Math.cos(angle + 2.4) * size,
+        py + Math.sin(angle + 2.4) * size,
+      );
+      ctx.lineTo(
+        px + Math.cos(angle - 2.4) * size,
+        py + Math.sin(angle - 2.4) * size,
+      );
+      ctx.fill();
     }
     ctx.restore();
   }
 
   function drawHUD() {
     ctx.fillStyle = THEME.text;
-    ctx.font = "bold 18px monospace";
-    ctx.textBaseline = "top";
+    ctx.font = `13px ${font}`;
+    ctx.textBaseline = "middle";
 
     ctx.textAlign = "left";
-    ctx.fillText(`SCORE  ${score}`, 14, 12);
+    ctx.fillText(`SCORE ${score}`, 16, 24);
 
     ctx.textAlign = "center";
-    ctx.fillText(`NIVEL ${level}`, W / 2, 12);
+    ctx.fillText(`NIVEL ${level}`, W / 2, 24);
 
     // Vidas como iconos de pelota, alineadas a la derecha.
-    for (let i = 0; i < lives; i++) drawBall(W - 14 - (i + 1) * (BALL_SIZE + 4), 12);
+    for (let i = 0; i < lives; i++) {
+      drawBall(W - 16 - (i + 1) * (BALL_SIZE + 6), 24 - BALL_SIZE / 2);
+    }
   }
 
-  function drawEndScreen(title: string) {
+  function drawEndScreen(won: boolean) {
     ctx.fillStyle = THEME.overlay;
     ctx.fillRect(0, 0, W, H);
 
+    const color = won ? THEME.victory : THEME.title;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.save();
-    glow(ctx, THEME.title);
-    ctx.fillStyle = THEME.title;
-    ctx.font = "bold 46px monospace";
-    ctx.fillText(title, W / 2, H / 2 - 22, W - 40);
+    glow(ctx, color, 18);
+    ctx.fillStyle = color;
+    ctx.font = `${won ? 28 : 44}px ${font}`;
+    ctx.fillText(
+      won ? "¡Completaste el juego!" : "GAME OVER",
+      W / 2,
+      H / 2 - 24,
+      W - 40,
+    );
     ctx.restore();
 
     ctx.fillStyle = THEME.text;
-    ctx.font = "22px monospace";
-    ctx.fillText(`PUNTAJE: ${score}`, W / 2, H / 2 + 28);
+    ctx.font = `16px ${font}`;
+    ctx.fillText(`PUNTAJE: ${score}`, W / 2, H / 2 + 36);
   }
 
   function draw() {
-    ctx.fillStyle = THEME.background;
-    ctx.fillRect(0, 0, W, H);
-
+    drawCourt();
+    drawBallLight();
     for (const block of blocks) {
-      if (block.alive) drawNeonRect(block, THEME.blocks[block.color], 3);
+      if (block.alive) drawBlock(block);
     }
     explosions.forEach(drawExplosion);
-    drawNeonRect(paddle, THEME.paddle, 5);
+    drawPaddle();
     drawBall(ball.x, ball.y);
 
     if (state === "playing") drawHUD();
-    else drawEndScreen(state === "win" ? "¡Completaste el juego!" : "GAME OVER");
+    else drawEndScreen(state === "win");
   }
 
   // ── Pausa y bucle ─────────────────────────────────────────────────────────
