@@ -143,45 +143,45 @@ Cada paso deja la app arrancable con `npm run dev`.
 
 **Comunes a todo juego real:**
 
-- [ ] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
-- [ ] La migración está en `supabase/migrations/` y aplicada; `games` tiene 11 filas y `arkanoid` tiene `playable = true`.
-- [ ] La Biblioteca muestra 11 tarjetas; ARKANOID aparece con el chip `ARCADE` y su portada no es igual a la de BLOQUE BUSTER.
-- [ ] `/juegos/arkanoid` muestra el Detalle y JUGAR AHORA navega a `/games/arkanoid/play`.
-- [ ] `/jugar/arkanoid` muestra la página 404 del vault.
-- [ ] Los juegos simulados siguen igual (`/jugar/bloque-buster` sin cambios y sin ofrecer guardar).
-- [ ] P, Esc y el botón PAUSA congelan el juego y muestran "EN PAUSA"; el botón cambia a REANUDAR; repetirlo reanuda.
-- [ ] Cambiar de pestaña del navegador pausa el juego.
-- [ ] Con el juego montado, las flechas no hacen scroll de la página y escribir en el input del modal funciona.
-- [ ] El HUD del canvas y el de React muestran la misma puntuación, nivel y vidas.
-- [ ] Al terminar la partida, el canvas muestra la puntuación final sin texto de reinicio.
-- [ ] Terminar la partida, o pulsar FIN, abre el modal "FIN DEL JUEGO" con la puntuación final.
-- [ ] GUARDAR PUNTUACIÓN crea una fila en `scores` con `game_id = 'arkanoid'` y `user_id` nulo.
-- [ ] Pulsar GUARDAR dos veces seguidas crea una sola fila.
-- [ ] Sin conexión, guardar muestra un error y conserva la puntuación; REINTENTAR la guarda al volver la conexión.
-- [ ] La puntuación guardada aparece en `/juegos/arkanoid`, en la pestaña `ARKANOID` de `/salon` y en GLOBAL (con el juego indicado).
-- [ ] Sin puntuaciones, el Detalle y el Salón muestran "SÉ EL PRIMERO EN ENTRAR AL SALÓN DE LA FAMA".
-- [ ] Las puntuaciones de `arkanoid` no aparecen en ningún otro juego.
-- [ ] El nombre guardado se precarga en la partida siguiente (`av_player_name`).
-- [ ] JUGAR DE NUEVO reinicia con puntuación 0, 3 vidas, Nivel 01 y el muro completo.
-- [ ] Espacio con el modal abierto no reinicia la partida.
-- [ ] Tras salir con SALIR, pulsar flechas en otra página no lanza errores y la página hace scroll con normalidad.
-- [ ] Recargar `/games/arkanoid/play` no produce errores de hydration en la consola.
+- [x] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
+- [x] La migración está en `supabase/migrations/` y aplicada; `games` tiene 11 filas y `arkanoid` tiene `playable = true`.
+- [x] La Biblioteca muestra 11 tarjetas; ARKANOID aparece con el chip `ARCADE` y su portada no es igual a la de BLOQUE BUSTER.
+- [x] `/juegos/arkanoid` muestra el Detalle y JUGAR AHORA navega a `/games/arkanoid/play`.
+- [x] `/jugar/arkanoid` muestra la página 404 del vault.
+- [x] Los juegos simulados siguen igual (`/jugar/bloque-buster` sin cambios y sin ofrecer guardar).
+- [x] P, Esc y el botón PAUSA congelan el juego y muestran "EN PAUSA"; el botón cambia a REANUDAR; repetirlo reanuda.
+- [x] Cambiar de pestaña del navegador pausa el juego.
+- [x] Con el juego montado, las flechas no hacen scroll de la página y escribir en el input del modal funciona.
+- [x] El HUD del canvas y el de React muestran la misma puntuación, nivel y vidas.
+- [x] Al terminar la partida, el canvas muestra la puntuación final sin texto de reinicio.
+- [x] Terminar la partida, o pulsar FIN, abre el modal "FIN DEL JUEGO" con la puntuación final.
+- [x] GUARDAR PUNTUACIÓN crea una fila en `scores` con `game_id = 'arkanoid'` y `user_id` nulo.
+- [x] Pulsar GUARDAR dos veces seguidas crea una sola fila.
+- [x] Sin conexión, guardar muestra un error y conserva la puntuación; REINTENTAR la guarda al volver la conexión.
+- [x] La puntuación guardada aparece en `/juegos/arkanoid`, en la pestaña `ARKANOID` de `/salon` y en GLOBAL (con el juego indicado).
+- [x] Sin puntuaciones, el Detalle y el Salón muestran "SÉ EL PRIMERO EN ENTRAR AL SALÓN DE LA FAMA".
+- [x] Las puntuaciones de `arkanoid` no aparecen en ningún otro juego.
+- [x] El nombre guardado se precarga en la partida siguiente (`av_player_name`).
+- [x] JUGAR DE NUEVO reinicia con puntuación 0, 3 vidas, Nivel 01 y el muro completo.
+- [x] Espacio con el modal abierto no reinicia la partida.
+- [x] Tras salir con SALIR, pulsar flechas en otra página no lanza errores y la página hace scroll con normalidad.
+- [x] Recargar `/games/arkanoid/play` no produce errores de hydration en la consola.
 
 **Específicos del juego:**
 
-- [ ] Mover el ratón sobre el canvas centra la paleta bajo el cursor sin que salga de los bordes, también con el canvas escalado.
-- [ ] ← y → mueven la paleta a 400 px/s sin que salga de los bordes.
-- [ ] En pausa, ni el ratón ni las flechas mueven la paleta.
-- [ ] La pelota sale sola desde la paleta con `vx = 200` y `vy = -300`, multiplicadas por la velocidad del nivel.
-- [ ] La pelota rebota en los dos muros, el techo y la paleta; el rebote en la paleta no cambia `vx`.
-- [ ] Romper un bloque suma 10 puntos, invierte `vy` y muestra una explosión de 4 fotogramas durante 150 ms.
-- [ ] Perder la pelota resta 1 vida y la vuelve a lanzar desde la paleta; los bloques rotos siguen rotos.
-- [ ] Perder la tercera vida muestra "GAME OVER" y la puntuación.
-- [ ] Vaciar un nivel entre el 1 y el 4 carga el siguiente y conserva puntuación y vidas.
-- [ ] Los niveles 1 a 5 tienen 60, 40, 30, 39 y 39 bloques, con los patrones de `levels.js` y velocidades 1, 1.10, 1.21, 1.33 y 1.46.
-- [ ] Vaciar el nivel 5 muestra "¡Completaste el juego!" con la puntuación, dentro del ancho del canvas, y abre el modal.
-- [ ] El overlay de pausa no ofrece saltar de nivel y hacer clic en el canvas no cambia de nivel.
-- [ ] El juego no reproduce sonidos ni pide imágenes o audio por red.
+- [x] Mover el ratón sobre el canvas centra la paleta bajo el cursor sin que salga de los bordes, también con el canvas escalado.
+- [x] ← y → mueven la paleta a 400 px/s sin que salga de los bordes.
+- [x] En pausa, ni el ratón ni las flechas mueven la paleta.
+- [x] La pelota sale sola desde la paleta con `vx = 200` y `vy = -300`, multiplicadas por la velocidad del nivel.
+- [x] La pelota rebota en los dos muros, el techo y la paleta; el rebote en la paleta no cambia `vx`.
+- [x] Romper un bloque suma 10 puntos, invierte `vy` y muestra una explosión de 4 fotogramas durante 150 ms.
+- [x] Perder la pelota resta 1 vida y la vuelve a lanzar desde la paleta; los bloques rotos siguen rotos.
+- [x] Perder la tercera vida muestra "GAME OVER" y la puntuación.
+- [x] Vaciar un nivel entre el 1 y el 4 carga el siguiente y conserva puntuación y vidas.
+- [x] Los niveles 1 a 5 tienen 60, 40, 30, 39 y 39 bloques, con los patrones de `levels.js` y velocidades 1, 1.10, 1.21, 1.33 y 1.46.
+- [x] Vaciar el nivel 5 muestra "¡Completaste el juego!" con la puntuación, dentro del ancho del canvas, y abre el modal.
+- [x] El overlay de pausa no ofrece saltar de nivel y hacer clic en el canvas no cambia de nivel.
+- [x] El juego no reproduce sonidos ni pide imágenes o audio por red.
 
 ---
 
