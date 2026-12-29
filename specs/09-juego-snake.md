@@ -1,6 +1,6 @@
 # SPEC 09 — Juego SNAKE jugable en su propia ruta con leaderboard
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Depende de:** SPEC 05, SPEC 06
 > **Fecha:** 2026-12-28
 > **Objetivo:** Crear el juego `snake` (SNAKE) con los sprites de frutas de `references/source-assets/snake-assets/`, jugable en `/games/snake/play` con el HUD y el modal del vault y su leaderboard en Supabase.
@@ -162,45 +162,45 @@ Cada paso deja la app arrancable con `npm run dev`.
 
 **Comunes a todo juego real:**
 
-- [ ] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
-- [ ] La migración está en `supabase/migrations/` y aplicada; `games` tiene 12 filas y `snake` tiene `playable = true`.
-- [ ] La Biblioteca muestra 12 tarjetas; SNAKE aparece con el chip `ARCADE` y su portada no es igual a la de SERPENTINA.
-- [ ] `/juegos/snake` muestra el Detalle y JUGAR AHORA navega a `/games/snake/play`.
-- [ ] `/jugar/snake` muestra la página 404 del vault.
-- [ ] Los juegos simulados siguen igual (`/jugar/serpentina` sin cambios y sin ofrecer guardar).
-- [ ] P, Esc y el botón PAUSA congelan el juego y muestran "EN PAUSA"; el botón cambia a REANUDAR; repetirlo reanuda.
-- [ ] Cambiar de pestaña del navegador pausa el juego.
-- [ ] Con el juego montado, las flechas no hacen scroll de la página, y en el input del modal se pueden escribir W, A, S, D y P.
-- [ ] El HUD del canvas y el de React muestran la misma puntuación y nivel.
-- [ ] Al terminar la partida, el canvas muestra la puntuación final sin texto de reinicio.
-- [ ] Terminar la partida, o pulsar FIN, abre el modal "FIN DEL JUEGO" con la puntuación final.
-- [ ] GUARDAR PUNTUACIÓN crea una fila en `scores` con `game_id = 'snake'` y `user_id` nulo.
-- [ ] Pulsar GUARDAR dos veces seguidas crea una sola fila.
-- [ ] Sin conexión, guardar muestra un error y conserva la puntuación; REINTENTAR la guarda al volver la conexión.
-- [ ] La puntuación guardada aparece en `/juegos/snake`, en la pestaña `SNAKE` de `/salon` y en GLOBAL (con el juego indicado).
-- [ ] Sin puntuaciones, el Detalle y el Salón muestran "SÉ EL PRIMERO EN ENTRAR AL SALÓN DE LA FAMA".
-- [ ] Las puntuaciones de `snake` no aparecen en ningún otro juego.
-- [ ] El nombre guardado se precarga en la partida siguiente (`av_player_name`).
-- [ ] JUGAR DE NUEVO reinicia con puntuación 0, Vidas 1, Nivel 01 y la serpiente quieta con 3 segmentos.
-- [ ] Espacio con el modal abierto no reinicia la partida.
-- [ ] Tras salir con SALIR, pulsar flechas en otra página no lanza errores y la página hace scroll con normalidad.
-- [ ] Recargar `/games/snake/play` no produce errores de hydration en la consola.
+- [x] `npm run build`, `npm run lint` y `npx tsc --noEmit` terminan sin errores.
+- [x] La migración está en `supabase/migrations/` y aplicada; `games` tiene 12 filas y `snake` tiene `playable = true`.
+- [x] La Biblioteca muestra 12 tarjetas; SNAKE aparece con el chip `ARCADE` y su portada no es igual a la de SERPENTINA.
+- [x] `/juegos/snake` muestra el Detalle y JUGAR AHORA navega a `/games/snake/play`.
+- [x] `/jugar/snake` muestra la página 404 del vault.
+- [x] Los juegos simulados siguen igual (`/jugar/serpentina` sin cambios y sin ofrecer guardar).
+- [x] P, Esc y el botón PAUSA congelan el juego y muestran "EN PAUSA"; el botón cambia a REANUDAR; repetirlo reanuda.
+- [x] Cambiar de pestaña del navegador pausa el juego.
+- [x] Con el juego montado, las flechas no hacen scroll de la página, y en el input del modal se pueden escribir W, A, S, D y P.
+- [x] El HUD del canvas y el de React muestran la misma puntuación y nivel.
+- [x] Al terminar la partida, el canvas muestra la puntuación final sin texto de reinicio.
+- [x] Terminar la partida, o pulsar FIN, abre el modal "FIN DEL JUEGO" con la puntuación final.
+- [x] GUARDAR PUNTUACIÓN crea una fila en `scores` con `game_id = 'snake'` y `user_id` nulo.
+- [x] Pulsar GUARDAR dos veces seguidas crea una sola fila.
+- [x] Sin conexión, guardar muestra un error y conserva la puntuación; REINTENTAR la guarda al volver la conexión.
+- [x] La puntuación guardada aparece en `/juegos/snake`, en la pestaña `SNAKE` de `/salon` y en GLOBAL (con el juego indicado).
+- [x] Sin puntuaciones, el Detalle y el Salón muestran "SÉ EL PRIMERO EN ENTRAR AL SALÓN DE LA FAMA".
+- [x] Las puntuaciones de `snake` no aparecen en ningún otro juego.
+- [x] El nombre guardado se precarga en la partida siguiente (`av_player_name`).
+- [x] JUGAR DE NUEVO reinicia con puntuación 0, Vidas 1, Nivel 01 y la serpiente quieta con 3 segmentos.
+- [x] Espacio con el modal abierto no reinicia la partida.
+- [x] Tras salir con SALIR, pulsar flechas en otra página no lanza errores y la página hace scroll con normalidad.
+- [x] Recargar `/games/snake/play` no produce errores de hydration en la consola.
 
 **Específicos del juego:**
 
-- [ ] Al cargar, la serpiente tiene 3 segmentos y no se mueve hasta pulsar una tecla de dirección.
-- [ ] Al arrancar, ← y A no hacen nada.
-- [ ] Las flechas y WASD giran la serpiente.
-- [ ] Pulsar la dirección contraria a la actual no la gira.
-- [ ] Pulsar dos giros seguidos dentro de un mismo paso aplica ambos, en pasos consecutivos.
-- [ ] Salir por cualquiera de los cuatro bordes termina la partida.
-- [ ] Morderse el cuerpo termina la partida; seguir a la punta de la cola no.
-- [ ] Comer una fruta suma 10 puntos y alarga la serpiente 1 segmento.
-- [ ] La fruta nueva aparece siempre en una celda no ocupada por la serpiente.
-- [ ] La 5.ª fruta sube a Nivel 02; la velocidad es de 8 pasos/s en el nivel 1, sube 1 por nivel y no pasa de 18.
-- [ ] Cada fruta muestra un solo sprite completo de la fila pixel, sin deformar ni recortes del vecino.
-- [ ] `/games/snake/fruits.png` carga sin 404.
-- [ ] El juego no reproduce sonidos.
+- [x] Al cargar, la serpiente tiene 3 segmentos y no se mueve hasta pulsar una tecla de dirección.
+- [x] Al arrancar, ← y A no hacen nada.
+- [x] Las flechas y WASD giran la serpiente.
+- [x] Pulsar la dirección contraria a la actual no la gira.
+- [x] Pulsar dos giros seguidos dentro de un mismo paso aplica ambos, en pasos consecutivos.
+- [x] Salir por cualquiera de los cuatro bordes termina la partida.
+- [x] Morderse el cuerpo termina la partida; seguir a la punta de la cola no.
+- [x] Comer una fruta suma 10 puntos y alarga la serpiente 1 segmento.
+- [x] La fruta nueva aparece siempre en una celda no ocupada por la serpiente.
+- [x] La 5.ª fruta sube a Nivel 02; la velocidad es de 8 pasos/s en el nivel 1, sube 1 por nivel y no pasa de 18.
+- [x] Cada fruta muestra un solo sprite completo de la fila pixel, sin deformar ni recortes del vecino.
+- [x] `/games/snake/fruits.png` carga sin 404.
+- [x] El juego no reproduce sonidos.
 
 ---
 
