@@ -1,6 +1,7 @@
 // Motor de SNAKE (SPEC 09): estado, update, draw y bucle. Sin juego de referencia.
 import {
   BASE_SPEED,
+  CELL,
   COLS,
   FRUIT_POINTS,
   FRUITS_PER_LEVEL,
@@ -15,8 +16,13 @@ import {
   W,
 } from "./constants";
 import { createInput, type Direction } from "./input";
-import { FRUIT_NAMES, type FruitName } from "./sprites";
-import { THEME } from "./theme";
+import {
+  FRUIT_NAMES,
+  FRUIT_SPRITES,
+  FRUITS_SRC,
+  type FruitName,
+} from "./sprites";
+import { glow, pixelFontFamily, THEME } from "./theme";
 import { randomFreeCell, sameCell, type Cell } from "./utils";
 export interface SnakeSnapshot {
   score: number;
@@ -60,6 +66,9 @@ export function createSnakeGame(
   const ctx: CanvasRenderingContext2D = context;
   canvas.width = W;
   canvas.height = H;
+  ctx.imageSmoothingEnabled = false; // los sprites son pixel art
+  const font = pixelFontFamily(canvas);
+  const fruits = new Image();
   let snake: Cell[] = []; // la cabeza es el primer elemento
   let fruit: Fruit | null = null;
   let direction: Direction = "right";
@@ -174,10 +183,109 @@ export function createSnakeGame(
     }
   }
   // ── Draw ──────────────────────────────────────────────────────────────────
-  function draw() {
+  function drawBoard() {
     ctx.fillStyle = THEME.background;
     ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = THEME.grid;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = CELL; x < W; x += CELL) {
+      ctx.moveTo(x + 0.5, 0);
+      ctx.lineTo(x + 0.5, H);
+    }
+    for (let y = CELL; y < H; y += CELL) {
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(W, y + 0.5);
+    }
+    ctx.stroke();
   }
+
+  function drawSnake() {
+    // De la cola a la cabeza, para que la cabeza quede encima.
+    for (let i = snake.length - 1; i >= 0; i--) {
+      const { x, y } = snake[i];
+      ctx.fillStyle = i === 0 ? THEME.head : THEME.snake;
+      ctx.fillRect(x * CELL + 2, y * CELL + 2, CELL - 4, CELL - 4);
+    }
+  }
+
+  function drawFruit() {
+    if (!fruit) return;
+    const cx = fruit.x * CELL + CELL / 2;
+    const cy = fruit.y * CELL + CELL / 2;
+
+    // Sin imagen (cargando o con error) la fruta es un círculo.
+    if (!fruits.complete || fruits.naturalWidth === 0) {
+      ctx.fillStyle = THEME.fruit;
+      ctx.beginPath();
+      ctx.arc(cx, cy, CELL / 2 - 6, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+
+    const { x, y, w, h } = FRUIT_SPRITES[fruit.name];
+    const scale = CELL / Math.max(w, h);
+    const dw = w * scale;
+    const dh = h * scale;
+    ctx.drawImage(fruits, x, y, w, h, cx - dw / 2, cy - dh / 2, dw, dh);
+  }
+
+  // Semitransparente: ocupa la fila superior del tablero.
+  function drawHUD() {
+    ctx.save();
+    ctx.globalAlpha = 0.6;
+    ctx.fillStyle = THEME.text;
+    ctx.font = `13px ${font}`;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    ctx.fillText(`SCORE ${score}`, 16, CELL / 2);
+    ctx.textAlign = "right";
+    ctx.fillText(`NIVEL ${level}`, W - 16, CELL / 2);
+    ctx.restore();
+  }
+
+  /** Aviso bajo la serpiente mientras está quieta. */
+  function drawStartHint() {
+    ctx.fillStyle = THEME.text;
+    ctx.font = `14px ${font}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("PULSA UNA FLECHA O WASD", W / 2, H * 0.7, W - 40);
+  }
+
+  function drawEndScreen(won: boolean) {
+    ctx.fillStyle = THEME.overlay;
+    ctx.fillRect(0, 0, W, H);
+
+    const color = won ? THEME.victory : THEME.title;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.save();
+    glow(ctx, color, 18);
+    ctx.fillStyle = color;
+    ctx.font = `44px ${font}`;
+    ctx.fillText(won ? "¡VICTORIA!" : "GAME OVER", W / 2, H / 2 - 24, W - 40);
+    ctx.restore();
+
+    ctx.fillStyle = THEME.text;
+    ctx.font = `16px ${font}`;
+    ctx.fillText(`PUNTAJE: ${score}`, W / 2, H / 2 + 36);
+  }
+
+  function draw() {
+    drawBoard();
+    drawFruit();
+    drawSnake();
+
+    if (state === "gameover" || state === "win") {
+      drawEndScreen(state === "win");
+      return;
+    }
+    drawHUD();
+    if (state === "ready") drawStartHint();
+  }
+
   // ── Pausa y bucle ─────────────────────────────────────────────────────────
   function setPaused(value: boolean) {
     if (!isRunning() || paused === value) return;
@@ -203,6 +311,9 @@ export function createSnakeGame(
     setPaused(true);
   };
   initGame();
+  // En pausa el bucle no redibuja: se repinta al llegar la imagen.
+  fruits.onload = () => draw();
+  fruits.src = FRUITS_SRC;
   document.addEventListener("visibilitychange", onVisibilityChange);
   draw();
   emit();
@@ -224,6 +335,7 @@ export function createSnakeGame(
     },
     destroy() {
       cancelAnimationFrame(frame);
+      fruits.onload = null;
       input.dispose();
       document.removeEventListener("visibilitychange", onVisibilityChange);
     },
