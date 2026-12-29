@@ -22,7 +22,7 @@ import {
   FRUITS_SRC,
   type FruitName,
 } from "./sprites";
-import { glow, pixelFontFamily, THEME } from "./theme";
+import { bodyColor, glow, pixelFontFamily, THEME } from "./theme";
 import { randomFreeCell, sameCell, type Cell } from "./utils";
 export interface SnakeSnapshot {
   score: number;
@@ -73,6 +73,7 @@ export function createSnakeGame(
   let fruit: Fruit | null = null;
   let direction: Direction = "right";
   let turns: Direction[] = []; // giros pendientes, uno por paso
+  let meals: number[] = []; // segmentos (desde la cabeza) por los que baja una fruta
   let score = 0;
   let lives = 1;
   let level = 1;
@@ -123,6 +124,7 @@ export function createSnakeGame(
     }));
     direction = "right";
     turns = [];
+    meals = [];
     score = 0;
     lives = 1;
     level = 1;
@@ -163,10 +165,13 @@ export function createSnakeGame(
     const body = eating ? snake : snake.slice(0, -1);
     if (body.some((cell) => sameCell(cell, head))) return crash();
     snake.unshift(head);
+    // Lo ya comido baja un segmento; al salir por la cola desaparece.
+    meals = meals.map((i) => i + 1).filter((i) => i < snake.length - 1);
     if (!eating) {
       snake.pop();
       return;
     }
+    meals.push(0);
     score += FRUIT_POINTS;
     eaten++;
     level = 1 + Math.floor(eaten / FRUITS_PER_LEVEL);
@@ -186,34 +191,92 @@ export function createSnakeGame(
   function drawBoard() {
     ctx.fillStyle = THEME.background;
     ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = THEME.tile;
+    for (let y = 0; y < ROWS; y++) {
+      for (let x = y % 2; x < COLS; x += 2) {
+        ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+      }
+    }
 
-    ctx.strokeStyle = THEME.grid;
-    ctx.lineWidth = 1;
+    ctx.save();
+    glow(ctx, THEME.wall, 14);
+    ctx.strokeStyle = THEME.wall;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(1.5, 1.5, W - 3, H - 3);
+    ctx.restore();
+  }
+
+  const center = ({ x, y }: Cell) => ({
+    x: x * CELL + CELL / 2,
+    y: y * CELL + CELL / 2,
+  });
+
+  function disc(x: number, y: number, radius: number, color: string) {
+    ctx.fillStyle = color;
     ctx.beginPath();
-    for (let x = CELL; x < W; x += CELL) {
-      ctx.moveTo(x + 0.5, 0);
-      ctx.lineTo(x + 0.5, H);
-    }
-    for (let y = CELL; y < H; y += CELL) {
-      ctx.moveTo(0, y + 0.5);
-      ctx.lineTo(W, y + 0.5);
-    }
-    ctx.stroke();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   function drawSnake() {
-    // De la cola a la cabeza, para que la cabeza quede encima.
-    for (let i = snake.length - 1; i >= 0; i--) {
-      const { x, y } = snake[i];
-      ctx.fillStyle = i === 0 ? THEME.head : THEME.snake;
-      ctx.fillRect(x * CELL + 2, y * CELL + 2, CELL - 4, CELL - 4);
+    const points = snake.map(center);
+    const tail = points.length - 1;
+
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    // El resplandor se pinta de una sola pasada: shadowBlur por segmento es caro.
+    ctx.save();
+    glow(ctx, THEME.snake, 18);
+    ctx.strokeStyle = bodyColor(0.5);
+    ctx.lineWidth = 16;
+    ctx.beginPath();
+    for (const { x, y } of points) ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.restore();
+
+    // De la cola a la cabeza, cada tramo algo más grueso y más vivo.
+    for (let i = tail; i > 0; i--) {
+      const t = i / tail;
+      const width = 30 - t * 14;
+      const color = bodyColor(t);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(points[i].x, points[i].y);
+      ctx.lineTo(points[i - 1].x, points[i - 1].y);
+      ctx.stroke();
+      if (meals.includes(i)) {
+        disc(points[i].x, points[i].y, width / 2 + 5, color);
+      }
+    }
+    ctx.restore();
+
+    drawHead(points[0].x, points[0].y);
+  }
+
+  function drawHead(x: number, y: number) {
+    const { x: fx, y: fy } = MOVES[direction];
+    disc(x, y, 17, THEME.head);
+    // Un ojo a cada lado del rumbo, con la pupila mirando hacia delante.
+    for (const side of [-1, 1]) {
+      const ex = x + fx * 5 - fy * side * 8;
+      const ey = y + fy * 5 + fx * side * 8;
+      disc(ex, ey, 5, THEME.eye);
+      disc(ex + fx * 2, ey + fy * 2, 2.5, THEME.pupil);
     }
   }
 
   function drawFruit() {
     if (!fruit) return;
-    const cx = fruit.x * CELL + CELL / 2;
-    const cy = fruit.y * CELL + CELL / 2;
+    const { x: cx, y: cy } = center(fruit);
+
+    const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, CELL * 0.8);
+    halo.addColorStop(0, `rgba(${THEME.haloRgb},0.28)`);
+    halo.addColorStop(1, `rgba(${THEME.haloRgb},0)`);
+    ctx.fillStyle = halo;
+    ctx.fillRect(cx - CELL, cy - CELL, CELL * 2, CELL * 2);
 
     // Sin imagen (cargando o con error) la fruta es un círculo.
     if (!fruits.complete || fruits.naturalWidth === 0) {
@@ -231,16 +294,25 @@ export function createSnakeGame(
     ctx.drawImage(fruits, x, y, w, h, cx - dw / 2, cy - dh / 2, dw, dh);
   }
 
+  /** Hay serpiente o fruta bajo el texto del HUD (fila superior, columnas dadas). */
+  const covers = (from: number, to: number) =>
+    [...snake, ...(fruit ? [fruit] : [])].some(
+      ({ x, y }) => y === 0 && x >= from && x <= to,
+    );
+
   // Semitransparente: ocupa la fila superior del tablero.
   function drawHUD() {
+    const alpha = (covered: boolean) =>
+      covered ? THEME.hudCoveredAlpha : THEME.hudAlpha;
     ctx.save();
-    ctx.globalAlpha = 0.6;
     ctx.fillStyle = THEME.text;
     ctx.font = `13px ${font}`;
     ctx.textBaseline = "middle";
     ctx.textAlign = "left";
+    ctx.globalAlpha = alpha(covers(0, 3));
     ctx.fillText(`SCORE ${score}`, 16, CELL / 2);
     ctx.textAlign = "right";
+    ctx.globalAlpha = alpha(covers(COLS - 4, COLS - 1));
     ctx.fillText(`NIVEL ${level}`, W - 16, CELL / 2);
     ctx.restore();
   }

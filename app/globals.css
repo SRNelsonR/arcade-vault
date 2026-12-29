@@ -835,23 +835,31 @@
         calc(20% + 28px) calc(50% - 12px) / 12px 12px no-repeat;
     filter: drop-shadow(0 0 6px rgba(0, 255, 136, 0.6));
   }
-  /* Provisional: copia de .cover-snake hasta el paso de diseño (SPEC 09). */
+  /* SNAKE: la serpiente, dibujada en un lienzo 4:3, a punto de comerse la fresa
+     de su propia hoja de sprites. Todo se mide en cqh para que no se descuadre. */
   .cover-snake-frutas {
-    background: linear-gradient(135deg, #003a2a, #0a0a18);
+    container-type: size;
+    background: radial-gradient(ellipse at 60% 40%, #10142e, #05040f 75%);
+  }
+  .cover-snake-frutas::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    left: calc(50% + 30.25cqh);
+    top: 25.333cqh;
+    width: 19.5cqh;
+    height: 24cqh;
+    background: url("/games/snake/fruits.png") no-repeat -184.2cqh -20.4cqh /
+      568.5cqh 66.3cqh;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 0 8px rgba(255, 240, 200, 0.55));
   }
   .cover-snake-frutas::after {
     content: "";
     position: absolute;
     inset: 0;
-    background-image:
-      radial-gradient(circle at 70% 50%, var(--magenta) 0 6px, transparent 7px),
-      linear-gradient(90deg, var(--green) 0 40px, transparent 40px) 20% 50% /
-        200px 12px no-repeat,
-      linear-gradient(90deg, var(--green) 0 12px, transparent 12px)
-        calc(20% + 40px) calc(50% - 12px) / 12px 12px no-repeat,
-      linear-gradient(90deg, var(--green) 0 12px, transparent 12px)
-        calc(20% + 28px) calc(50% - 12px) / 12px 12px no-repeat;
-    filter: drop-shadow(0 0 6px rgba(0, 255, 136, 0.6));
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M70 228H176V112H252' stroke='%2300ff88' stroke-opacity='.22' stroke-width='52'/%3E%3Cpath d='M70 228H110' stroke='%23008a70' stroke-width='18'/%3E%3Cpath d='M106 228H176V180' stroke='%2300b878' stroke-width='26'/%3E%3Cpath d='M176 184V112H252' stroke='%2300ff88' stroke-width='34'/%3E%3Ccircle cx='176' cy='170' r='24' fill='%2300e082'/%3E%3Ccircle cx='252' cy='112' r='25' fill='%235cffb0'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='259' cy='100' r='8'/%3E%3Ccircle cx='259' cy='124' r='8'/%3E%3C/g%3E%3Cg fill='%2305040f'%3E%3Ccircle cx='262' cy='100' r='4'/%3E%3Ccircle cx='262' cy='124' r='4'/%3E%3C/g%3E%3C/svg%3E")
+      center / auto 100% no-repeat;
   }
   .cover-glot {
     background: radial-gradient(circle at 50% 50%, #1a002a, #0a0a18);
